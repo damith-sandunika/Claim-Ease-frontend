@@ -28,11 +28,19 @@ import ManagerApprovalsPage from '../pages/manager/ManagerApprovalsPage';
 import SuspiciousClaimsPage from '../pages/manager/SuspiciousClaimsPage';
 import ManagerAnalyticsPage from '../pages/manager/ManagerAnalyticsPage';
 import SystemDashboardPage from '../pages/dashboard/SystemDashboardPage';
+import ClaimVoucherPage from '../pages/claims/ClaimVoucherPage';
 
 import ManageUsersPage from '../pages/admin/ManageUsersPage';
+import CreateStaffPage from '../pages/admin/CreateStaffPage';
 import ManagePoliciesPage from '../pages/admin/ManagePoliciesPage';
+import PolicyFormPage from '../pages/admin/PolicyFormPage';
 import ManageGaragesPage from '../pages/admin/ManageGaragesPage';
+import CreateGaragePage from '../pages/admin/CreateGaragePage';
 import ApprovalRulesPage from '../pages/admin/ApprovalRulesPage';
+import ApprovalRuleFormPage from '../pages/admin/ApprovalRuleFormPage';
+import NotificationTemplatesPage from '../pages/admin/NotificationTemplatesPage';
+import EditNotificationTemplatePage from '../pages/admin/EditNotificationTemplatePage';
+import NotificationLogsPage from '../pages/admin/NotificationLogsPage';
 import AuditLogsPage from '../pages/admin/AuditLogsPage';
 
 function HomeRedirect() {
@@ -51,6 +59,9 @@ export default function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
+          {/* Printable Claim Voucher (any authorized claim viewer) */}
+          <Route path="/claims/:id/voucher" element={<ClaimVoucherPage />} />
+
           {/* Policyholder */}
           <Route element={<RoleRoute allowedRoles={[ROLES.POLICYHOLDER]} />}>
             <Route path="/dashboard" element={<PolicyholderDashboard />} />
@@ -84,15 +95,24 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.CLAIMS_MANAGER, ROLES.ADMIN]} />}>
             <Route path="/manager/suspicious" element={<SuspiciousClaimsPage />} />
             <Route path="/manager/analytics" element={<ManagerAnalyticsPage />} />
+            <Route path="/admin/notification-logs" element={<NotificationLogsPage />} />
             <Route path="/admin/audit-logs" element={<AuditLogsPage />} />
           </Route>
 
-          {/* Admin only */}
+          {/* Admin only (Dedicated Add/Edit Pages — No Popups) */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMIN]} />}>
             <Route path="/admin/users" element={<ManageUsersPage />} />
+            <Route path="/admin/users/new" element={<CreateStaffPage />} />
             <Route path="/admin/policies" element={<ManagePoliciesPage />} />
+            <Route path="/admin/policies/new" element={<PolicyFormPage />} />
+            <Route path="/admin/policies/:id/edit" element={<PolicyFormPage />} />
             <Route path="/admin/garages" element={<ManageGaragesPage />} />
+            <Route path="/admin/garages/new" element={<CreateGaragePage />} />
             <Route path="/admin/approval-rules" element={<ApprovalRulesPage />} />
+            <Route path="/admin/approval-rules/new" element={<ApprovalRuleFormPage />} />
+            <Route path="/admin/approval-rules/:id/edit" element={<ApprovalRuleFormPage />} />
+            <Route path="/admin/notification-templates" element={<NotificationTemplatesPage />} />
+            <Route path="/admin/notification-templates/:id/edit" element={<EditNotificationTemplatePage />} />
           </Route>
         </Route>
       </Route>

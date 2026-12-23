@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Car, CheckCircle2, FilePlus2, FileText, Link2, Shield } from 'lucide-react';
+import { AlertTriangle, Car, CheckCircle2, FilePlus2, FileText, Link2, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { claimApi, policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -12,13 +12,15 @@ import { formatDate } from '../../utils/formatDate';
 
 export default function PolicyholderDashboard() {
   const [policies, setPolicies] = useState([]);
+  const [expiring, setExpiring] = useState([]);
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([policyApi.getMy(), claimApi.list()])
-      .then(([p, c]) => {
+    Promise.all([policyApi.getMy(), policyApi.getExpiring(30), claimApi.list()])
+      .then(([p, exp, c]) => {
         setPolicies(p);
+        setExpiring(exp || []);
         setClaims(c);
       })
       .catch((err) => toast.error(getErrorMessage(err, 'Failed to load dashboard')))
@@ -51,6 +53,20 @@ export default function PolicyholderDashboard() {
           </>
         }
       />
+
+      {expiring.length > 0 && (
+        <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-300 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="text-xs text-amber-900">
+            <strong className="block text-sm">Policy Renewal Reminder</strong>
+            {expiring.map((p) => (
+              <p key={p.id} className="mt-0.5">
+                Policy <strong>{p.policyNumber}</strong> ({p.vehicleRegNo}) expires on <strong>{formatDate(p.endDate)}</strong>. Renew soon to avoid coverage gaps.
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         <StatCard label="Linked Policies" value={policies.length} icon={Shield} accent="blue" />

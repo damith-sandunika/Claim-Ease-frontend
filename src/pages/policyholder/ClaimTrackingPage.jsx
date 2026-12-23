@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ExternalLink, Upload, XCircle } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, ExternalLink, Printer, Upload, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { claimApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -58,6 +58,11 @@ export default function ClaimTrackingPage() {
           <div className="flex items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
+            <Link to={`/claims/${id}/voucher`}>
+              <Button variant="secondary" size="sm">
+                <Printer className="w-3.5 h-3.5" /> Print Voucher
+              </Button>
+            </Link>
           </div>
         }
       />

@@ -8,7 +8,9 @@ export const authApi = {
 
 export const policyApi = {
   getAll: () => api.get('/policies').then((r) => r.data.data),
+  getById: (id) => api.get(`/policies/${id}`).then((r) => r.data.data),
   getMy: () => api.get('/policies/my').then((r) => r.data.data),
+  getExpiring: (days = 30) => api.get('/policies/expiring', { params: { days } }).then((r) => r.data.data),
   create: (payload) => api.post('/policies', payload).then((r) => r.data.data),
   update: (id, payload) => api.put(`/policies/${id}`, payload).then((r) => r.data.data),
   link: (payload) => api.post('/policies/link', payload).then((r) => r.data.data),
@@ -91,4 +93,9 @@ export const adminApi = {
   createUser: (payload) => api.post('/admin/users', payload).then((r) => r.data.data),
   updateUserStatus: (id, active) => api.patch(`/admin/users/${id}/status`, { active }).then((r) => r.data.data),
   getAuditLogs: () => api.get('/audit-logs').then((r) => r.data.data),
+  getTemplates: () => api.get('/admin/notification-templates').then((r) => r.data.data),
+  getTemplateById: (id) => api.get(`/admin/notification-templates/${id}`).then((r) => r.data.data),
+  updateTemplate: (id, payload) => api.put(`/admin/notification-templates/${id}`, payload).then((r) => r.data.data),
+  getNotificationLogs: (channel) =>
+    api.get('/notification-logs', { params: channel ? { channel } : {} }).then((r) => r.data.data),
 };

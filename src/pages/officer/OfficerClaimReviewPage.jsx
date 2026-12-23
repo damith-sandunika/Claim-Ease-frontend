@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { AlertTriangle, CheckCircle2, CreditCard, UserCheck, Wrench, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CreditCard, History, Printer, ShieldAlert, UserCheck, Wrench, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { assessorApi, claimApi, estimateApi, garageApi, paymentApi, suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -123,31 +123,53 @@ export default function OfficerClaimReviewPage() {
         title={claim.claimNumber}
         subtitle={`${claim.policyholder.fullName} • ${claim.policy.vehicleRegNo} (${claim.policy.vehicleType}) • ${claim.district}`}
         actions={
-          !isClosed && (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setAssignOpen(true)}>
-                <UserCheck className="h-4 w-4" /> Assign Assessor
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/claims/${id}/voucher`}>
+              <Button variant="secondary" size="sm">
+                <Printer className="h-4 w-4" /> PDF Voucher
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => setInviteOpen(true)}>
-                <Wrench className="h-4 w-4" /> Request Estimates
-              </Button>
-              {claim.suspiciousStatus !== 'FLAGGED' && (
-                <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
-                  <AlertTriangle className="h-4 w-4" /> Flag Suspicious
+            </Link>
+            {!isClosed && (
+              <>
+                <Button variant="secondary" size="sm" onClick={() => setAssignOpen(true)}>
+                  <UserCheck className="h-4 w-4" /> Assign Assessor
                 </Button>
-              )}
-              {(claim.status === 'APPROVED' || claim.status === 'FINAL_BILL_SUBMITTED') && (
-                <Button variant="success" size="sm" onClick={() => setPaymentOpen(true)}>
-                  <CreditCard className="h-4 w-4" /> Record Payment
+                <Button variant="secondary" size="sm" onClick={() => setInviteOpen(true)}>
+                  <Wrench className="h-4 w-4" /> Request Estimates
                 </Button>
-              )}
-              <Button variant="danger" size="sm" onClick={() => setRejectOpen(true)}>
-                <XCircle className="h-4 w-4" /> Reject Claim
-              </Button>
-            </div>
-          )
+                {claim.suspiciousStatus !== 'FLAGGED' && (
+                  <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
+                    <AlertTriangle className="h-4 w-4" /> Flag Suspicious
+                  </Button>
+                )}
+                {(claim.status === 'APPROVED' || claim.status === 'FINAL_BILL_SUBMITTED') && (
+                  <Button variant="success" size="sm" onClick={() => setPaymentOpen(true)}>
+                    <CreditCard className="h-4 w-4" /> Record Payment
+                  </Button>
+                )}
+                <Button variant="danger" size="sm" onClick={() => setRejectOpen(true)}>
+                  <XCircle className="h-4 w-4" /> Reject Claim
+                </Button>
+              </>
+            )}
+          </div>
         }
       />
+
+      {/* Automated Fraud Risk Alerts */}
+      {claim.automatedFraudAlerts && claim.automatedFraudAlerts.length > 0 && (
+        <div className="p-4 rounded-lg bg-amber-50 border border-amber-300 space-y-1.5">
+          <div className="flex items-center gap-2 text-amber-900 font-extrabold text-xs uppercase tracking-wider">
+            <ShieldAlert className="h-4 w-4 text-amber-600" />
+            Automated Risk & Fraud Alerts ({claim.automatedFraudAlerts.length})
+          </div>
+          <ul className="list-disc pl-5 text-xs text-amber-900 space-y-1">
+            {claim.automatedFraudAlerts.map((alert, i) => (
+              <li key={i}>{alert}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <Card><ClaimTimeline status={claim.status} /></Card>
 
@@ -285,6 +307,32 @@ export default function OfficerClaimReviewPage() {
             <a href={claim.finalBill.invoiceUrl} target="_blank" rel="noreferrer">
               <Button variant="secondary" size="sm">View Invoice</Button>
             </a>
+          </div>
+        </Card>
+      )}
+
+      {/* Vehicle Past Claim History */}
+      {claim.vehicleClaimHistory && claim.vehicleClaimHistory.length > 0 && (
+        <Card title={`Vehicle Claim History (${claim.policy.vehicleRegNo})`} subtitle="Previous claims filed under this same vehicle policy">
+          <div className="space-y-2">
+            {claim.vehicleClaimHistory.map((h) => (
+              <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-md bg-slate-50 border border-slate-200 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <History className="w-4 h-4 text-slate-400" />
+                  <div>
+                    <span className="font-bold text-slate-900">{h.claimNumber}</span>
+                    <span className="text-slate-500 ml-2">{h.district} • {formatDateTime(h.accidentDate)}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ClaimStatusBadge status={h.status} />
+                  <span className="font-bold text-slate-800">{h.approvedAmount ? formatRs(h.approvedAmount) : '—'}</span>
+                  <Link to={`/officer/claims/${h.id}`}>
+                    <Button variant="secondary" size="sm">View</Button>
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
         </Card>
       )}
