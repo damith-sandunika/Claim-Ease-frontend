@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { Mail, MessageSquare, Save } from 'lucide-react';
@@ -30,7 +30,11 @@ const schema = Yup.object({
 
 export default function EditNotificationTemplatePage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const channel = searchParams.get('channel') === 'email' ? 'email' : 'sms';
+  const backUrl = `/admin/notification-templates?tab=${channel}`;
   const navigate = useNavigate();
+
   const [template, setTemplate] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -46,11 +50,11 @@ export default function EditNotificationTemplatePage() {
   if (!template) return null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full">
       <PageTitleBanner
-        title={`Edit Template: ${template.name}`}
-        subtitle={`Event Code: ${template.eventCode} — customize SMSGo & Email content`}
-        backHref="/admin/notification-templates"
+        title={`Edit ${channel === 'sms' ? 'SMS' : 'Email'} Template: ${template.name}`}
+        subtitle={`Event Code: ${template.eventCode} — customize ${channel === 'sms' ? 'SMSGo message content' : 'SMTP email subject & body'}`}
+        backHref={backUrl}
       />
 
       <div className="w-full">
@@ -68,8 +72,8 @@ export default function EditNotificationTemplatePage() {
           onSubmit={async (values, { setSubmitting }) => {
             try {
               await adminApi.updateTemplate(id, values);
-              toast.success('Notification template saved!');
-              navigate('/admin/notification-templates');
+              toast.success(`${channel === 'sms' ? 'SMS' : 'Email'} template saved!`);
+              navigate(backUrl);
             } catch (err) {
               toast.error(getErrorMessage(err));
             } finally {
@@ -79,14 +83,14 @@ export default function EditNotificationTemplatePage() {
         >
           {({ values, setFieldValue, isSubmitting }) => (
             <Form className="space-y-5">
-              <Card title="Template Details & Available Placeholders">
+              <Card title="Template Info & Dynamic Placeholders">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <FormInput label="Template Name" name="name" />
                   <FormInput label="Description" name="description" />
                 </div>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                    Supported Dynamic Variables (click to copy)
+                    Click any variable to copy
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {PLACEHOLDERS.map((ph) => (
@@ -106,52 +110,54 @@ export default function EditNotificationTemplatePage() {
                 </div>
               </Card>
 
-              <Card
-                title="SMSGo Alert Template"
-                subtitle="Sent via SMSGo HTTP Gateway (X-API-Key)"
-                action={
-                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={values.smsEnabled}
-                      onChange={(e) => setFieldValue('smsEnabled', e.target.checked)}
-                    />
-                    <MessageSquare className="w-3.5 h-3.5 text-emerald-600" /> SMS Enabled
-                  </label>
-                }
-              >
-                <FormTextarea label="SMS Message Body" name="smsBody" rows={4} />
-                <p className="text-[11px] text-slate-400 mt-1.5">
-                  Characters: {values.smsBody.length} (recommended ≤ 160 for single GSM SMS)
-                </p>
-              </Card>
-
-              <Card
-                title="Email Alert Template"
-                subtitle="Sent asynchronously via SMTP"
-                action={
-                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={values.emailEnabled}
-                      onChange={(e) => setFieldValue('emailEnabled', e.target.checked)}
-                    />
-                    <Mail className="w-3.5 h-3.5 text-blue-600" /> Email Enabled
-                  </label>
-                }
-              >
-                <div className="space-y-4">
-                  <FormInput label="Email Subject" name="emailSubject" />
-                  <FormTextarea label="Email Body" name="emailBody" rows={6} />
-                </div>
-              </Card>
+              {channel === 'sms' ? (
+                <Card
+                  title="SMSGo Message Content"
+                  subtitle="Sent via SMSGo HTTP Gateway (X-API-Key)"
+                  action={
+                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={values.smsEnabled}
+                        onChange={(e) => setFieldValue('smsEnabled', e.target.checked)}
+                      />
+                      <MessageSquare className="w-3.5 h-3.5 text-emerald-600" /> SMS Enabled
+                    </label>
+                  }
+                >
+                  <FormTextarea label="SMS Message Body" name="smsBody" rows={5} />
+                  <p className="text-[11px] text-slate-500 mt-2">
+                    Character count: <strong>{values.smsBody.length}</strong> (recommended ≤ 160 for single GSM SMS)
+                  </p>
+                </Card>
+              ) : (
+                <Card
+                  title="SMTP Email Content"
+                  subtitle="Sent asynchronously via SMTP Mail Server"
+                  action={
+                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={values.emailEnabled}
+                        onChange={(e) => setFieldValue('emailEnabled', e.target.checked)}
+                      />
+                      <Mail className="w-3.5 h-3.5 text-blue-600" /> Email Enabled
+                    </label>
+                  }
+                >
+                  <div className="space-y-4">
+                    <FormInput label="Email Subject" name="emailSubject" />
+                    <FormTextarea label="Email Body" name="emailBody" rows={7} />
+                  </div>
+                </Card>
+              )}
 
               <div className="flex justify-end gap-2.5">
-                <Button variant="secondary" onClick={() => navigate('/admin/notification-templates')}>
+                <Button variant="secondary" onClick={() => navigate(backUrl)}>
                   Cancel
                 </Button>
                 <Button type="submit" loading={isSubmitting} size="lg">
-                  <Save className="w-4 h-4" /> Save Template Changes
+                  <Save className="w-4 h-4" /> Save {channel === 'sms' ? 'SMS' : 'Email'} Template
                 </Button>
               </div>
             </Form>
