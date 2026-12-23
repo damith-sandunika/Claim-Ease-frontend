@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { AlertTriangle, Printer, Upload } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, FileText, MapPin, Phone, Printer, Upload, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { claimApi, suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -15,12 +15,39 @@ import { ASSESSMENT_RECOMMENDATIONS, DAMAGE_SEVERITIES, SUSPICIOUS_CATEGORIES } 
 import { formatRs } from '../../utils/formatCurrency';
 import { formatDateTime } from '../../utils/formatDate';
 
+const ACCIDENT_TYPES = [
+  'Collision with Another Vehicle',
+  'Single Vehicle / Stationary Object',
+  'Hit & Run',
+  'Windscreen / Glass Damage',
+  'Fire / Natural Disaster',
+  'Theft / Attempted Theft',
+  'Other',
+];
+
+const WEATHER_CONDITIONS = [
+  'Clear / Dry',
+  'Rainy / Wet Road',
+  'Night / Low Visibility',
+  'Foggy / Mist',
+];
+
+const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+const ALLOWED_EXT_REGEX = /\.(jpg|jpeg|png|webp)$/i;
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+
+function isImageDoc(doc) {
+  return doc?.contentType?.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(doc?.fileUrl || '');
+}
+
 export default function AssessorCaseDetailPage() {
   const { id } = useParams();
   const [claim, setClaim] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [flagOpen, setFlagOpen] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -37,28 +64,52 @@ export default function AssessorCaseDetailPage() {
   }, [load]);
 
   const handlePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      await claimApi.uploadDocument(id, file, 'ASSESSOR_PHOTO');
-      toast.success('Site photo uploaded to Cloudinary');
-      load();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setUploading(false);
+    const selected = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (selected.length === 0) return;
+
+    setUploadError('');
+    for (const file of selected) {
+      const mimeOk = ALLOWED_MIME_TYPES.has((file.type || '').toLowerCase());
+      const extOk = ALLOWED_EXT_REGEX.test(file.name || '');
+      if (!mimeOk || !extOk) {
+        const msg = `"${file.name}" rejected: Only JPG, JPEG, PNG, and WEBP images are allowed.`;
+        setUploadError(msg);
+        toast.error(msg);
+        continue;
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        const msg = `"${file.name}" rejected: Maximum allowed size is 10 MB.`;
+        setUploadError(msg);
+        toast.error(msg);
+        continue;
+      }
+
+      setUploading(true);
+      try {
+        await claimApi.uploadDocument(id, file, 'ASSESSOR_PHOTO');
+        toast.success(`Uploaded ${file.name}`);
+      } catch (err) {
+        toast.error(getErrorMessage(err));
+      } finally {
+        setUploading(false);
+      }
     }
+    load();
   };
 
-  if (loading) return <Spinner text="Loading case..." />;
+  if (loading) return <Spinner text="Loading inspection case..." />;
   if (!claim) return null;
 
+  const r = claim.assessorReport;
+  const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full">
       <PageTitleBanner
         title={claim.claimNumber}
-        subtitle={`${claim.policy.vehicleRegNo} • ${claim.locationAddress}, ${claim.district}`}
+        subtitle={`${claim.policy.vehicleRegNo} (${claim.policy.vehicleMake} ${claim.policy.vehicleModel}) • ${claim.locationAddress}, ${claim.district}`}
+        backHref="/assessor/cases"
         badges={
           <>
             <ClaimStatusBadge status={claim.status} />
@@ -67,8 +118,13 @@ export default function AssessorCaseDetailPage() {
         }
         actions={
           <div className="flex items-center gap-2">
-            {claim.assessorReport && (
-              <a href={`/print/claim/${id}/ASSESSOR_REPORT`} target="_blank" rel="noopener noreferrer" title="Print Inspection Report">
+            {r && (
+              <a
+                href={`/print/claim/${id}/ASSESSOR_REPORT`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Print Inspection Report"
+              >
                 <Button variant="secondary" size="sm" className="px-2.5">
                   <Printer className="h-4 w-4" />
                 </Button>
@@ -83,90 +139,330 @@ export default function AssessorCaseDetailPage() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Accident Location">
-          <LocationPickerMap lat={claim.accidentLat} lng={claim.accidentLng} readOnly height="240px" />
-          <p className="text-xs text-slate-600 mt-3">{claim.description}</p>
+      {/* Top Row: Accident Location + Vehicle/Customer Info + Site Photos */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card title="Accident Site & Vehicle Info">
+          <LocationPickerMap lat={claim.accidentLat} lng={claim.accidentLng} readOnly height="200px" />
+          <div className="mt-3.5 space-y-2.5 text-xs">
+            <div className="grid grid-cols-2 gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Policyholder</span>
+                <strong className="text-slate-900 inline-flex items-center gap-1">
+                  <User className="w-3 h-3 text-blue-600" /> {claim.policyholder?.fullName}
+                </strong>
+                <span className="block text-slate-500 mt-0.5 inline-flex items-center gap-1">
+                  <Phone className="w-3 h-3" /> {claim.policyholder?.phone}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Policy & Cover</span>
+                <strong className="text-blue-700 block">{claim.policy.policyNumber}</strong>
+                <span className="text-slate-600">{claim.policy.coverType} • {formatRs(claim.policy.coverAmount)}</span>
+              </div>
+            </div>
+            <p className="flex items-center gap-1.5 font-bold text-slate-800">
+              <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" /> {claim.locationAddress}, {claim.district}
+            </p>
+            <p className="p-3 rounded-md bg-slate-50 border border-slate-100 text-slate-700">
+              <span className="font-bold text-slate-500 block text-[10px] uppercase mb-0.5">Reported by Policyholder</span>
+              {claim.description}
+            </p>
+          </div>
         </Card>
 
         <Card
-          title="Site Inspection Photos"
+          title={`Site & Accident Photos (${claim.documents?.length || 0})`}
+          subtitle="JPG, JPEG, PNG, WEBP only • Max 10 MB per image"
           action={
             <label>
-              <Button variant="secondary" size="sm" loading={uploading} onClick={() => document.getElementById('assessor-photo')?.click()}>
-                <Upload className="h-3.5 w-3.5" /> Upload Site Photo
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                loading={uploading}
+                onClick={() => document.getElementById('assessor-photo')?.click()}
+              >
+                <Upload className="h-3.5 w-3.5" /> Add Photos
               </Button>
-              <input id="assessor-photo" type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+              <input
+                id="assessor-photo"
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handlePhotoUpload}
+              />
             </label>
           }
         >
-          <div className="grid grid-cols-2 gap-2.5">
-            {claim.documents.map((doc) => (
-              <a key={doc.id} href={doc.fileUrl} target="_blank" rel="noreferrer" className="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-xs">
-                <span className="font-semibold text-indigo-600 block">{doc.documentCategory}</span>
-                <span className="text-slate-600 truncate block">{doc.fileName}</span>
-              </a>
-            ))}
-          </div>
+          {uploadError && (
+            <div className="mb-3 p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-xs text-rose-700 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+              <span>{uploadError}</span>
+            </div>
+          )}
+
+          {(!claim.documents || claim.documents.length === 0) ? (
+            <p className="text-xs text-slate-500 py-8 text-center">No photos uploaded yet. Click "Add Photos" to attach on-site inspection images.</p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {claim.documents.map((doc) => (
+                <div key={doc.id} className="rounded-lg border border-slate-200 overflow-hidden bg-white hover:border-blue-400 transition-colors">
+                  {isImageDoc(doc) ? (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDoc(doc)}
+                      className="w-full aspect-4/3 bg-slate-100 overflow-hidden cursor-pointer block"
+                    >
+                      <img src={doc.fileUrl} alt={doc.fileName} className="w-full h-full object-cover" />
+                    </button>
+                  ) : (
+                    <a
+                      href={doc.fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="aspect-4/3 bg-slate-50 flex flex-col items-center justify-center text-slate-400 hover:text-blue-600"
+                    >
+                      <FileText className="w-7 h-7" />
+                    </a>
+                  )}
+                  <div className="p-2 border-t border-slate-100">
+                    <span className="text-[9px] font-extrabold text-blue-600 uppercase block">
+                      {doc.documentCategory?.replaceAll('_', ' ')}
+                    </span>
+                    <p className="text-[11px] text-slate-700 truncate font-medium">{doc.fileName}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
 
-      <Card title="Assessor Field Report">
-        {claim.assessorReport ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div><span className="text-xs text-slate-500 block">Site Visit Time</span><strong>{formatDateTime(claim.assessorReport.siteVisitTime)}</strong></div>
-            <div><span className="text-xs text-slate-500 block">Damage Severity</span><strong>{claim.assessorReport.damageSeverity}</strong></div>
-            <div><span className="text-xs text-slate-500 block">Preliminary Repair Estimate</span><strong className="text-indigo-700">{formatRs(claim.assessorReport.estimatedRepairCost)}</strong></div>
-            <div><span className="text-xs text-slate-500 block">Recommendation</span><strong>{claim.assessorReport.recommendation}</strong></div>
-            <div className="sm:col-span-2"><span className="text-xs text-slate-500 block">Findings</span><p className="mt-1">{claim.assessorReport.damageDescription}</p></div>
+      {/* Full On-Site Field Assessment Report */}
+      {r ? (
+        <Card
+          title="Submitted Field Inspection Report"
+          subtitle={`Submitted on ${formatDateTime(r.submittedAt)}`}
+          action={
+            <a href={`/print/claim/${id}/ASSESSOR_REPORT`} target="_blank" rel="noopener noreferrer">
+              <Button variant="secondary" size="sm">
+                <Printer className="w-3.5 h-3.5" /> Print Report
+              </Button>
+            </a>
+          }
+        >
+          <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-4 rounded-lg bg-slate-50 border border-slate-200">
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Site Visit Time</span><strong className="text-slate-900">{formatDateTime(r.siteVisitTime)}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Damage Severity</span><strong className="text-rose-700">{r.damageSeverity}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Preliminary Cost</span><strong className="text-sm text-blue-700">{formatRs(r.estimatedRepairCost)}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Recommendation</span><strong className="text-emerald-700">{r.recommendation?.replaceAll('_', ' ')}</strong></div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Accident Type</span><strong>{r.accidentType || '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Weather / Road</span><strong>{r.weatherCondition || '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Odometer Reading</span><strong>{r.odometerKm ? `${r.odometerKm.toLocaleString()} km` : '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Vehicle Drivable</span><strong>{r.vehicleDrivable === false ? 'No (Needs Towing)' : r.vehicleDrivable === true ? 'Yes' : '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Driver Name</span><strong>{r.driverName || '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Driving License</span><strong>{r.driverLicenseNo || '—'} {r.driverLicenseStatus ? `(${r.driverLicenseStatus})` : ''}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Docs Verified (Rev/Ins)</span><strong>{r.docsVerified ? 'Yes — Verified' : 'No / Pending'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Alcohol Suspected</span><strong className={r.alcoholSuspected ? 'text-rose-600' : ''}>{r.alcoholSuspected ? 'Yes' : 'No'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Police Station</span><strong>{r.policeStation || '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Police Report No</span><strong>{r.policeReportNo || '—'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Injuries Reported</span><strong>{r.injuriesReported ? `Yes — ${r.injuryDetails || ''}` : 'No'}</strong></div>
+              <div><span className="text-[10px] font-bold uppercase text-slate-400 block">Third-Party Involved</span><strong>{r.thirdPartyInvolved ? `Yes — ${r.thirdPartyDetails || ''}` : 'No'}</strong></div>
+            </div>
+
+            {r.damagedParts && (
+              <div className="p-3 rounded-md bg-slate-50 border border-slate-200">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Damaged Parts / Areas</span>
+                <p className="font-semibold text-slate-800">{r.damagedParts}</p>
+              </div>
+            )}
+            <div className="p-3 rounded-md bg-slate-50 border border-slate-200">
+              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Technical Findings & Site Assessment</span>
+              <p className="text-slate-800 whitespace-pre-line">{r.damageDescription}</p>
+            </div>
+            {r.notes && (
+              <p className="text-slate-600"><strong>Additional Notes:</strong> {r.notes}</p>
+            )}
           </div>
-        ) : (
-          <Formik
-            initialValues={{
-              siteVisitTime: new Date().toISOString().slice(0, 16),
-              damageSeverity: 'MODERATE',
-              damageDescription: '',
-              estimatedRepairCost: '',
-              recommendation: 'PROCEED_WITH_REPAIR',
-              notes: '',
-            }}
-            validationSchema={assessorReportSchema}
-            onSubmit={async (values, { setSubmitting }) => {
-              try {
-                await claimApi.submitAssessment(id, {
-                  ...values,
-                  estimatedRepairCost: Number(values.estimatedRepairCost),
-                });
-                toast.success('Assessment report submitted!');
-                load();
-              } catch (err) {
-                toast.error(getErrorMessage(err));
-              } finally {
-                setSubmitting(false);
-              }
-            }}
-          >
-            {({ isSubmitting }) => (
-              <Form className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        </Card>
+      ) : (
+        <Formik
+          initialValues={{
+            siteVisitTime: localNow,
+            accidentType: ACCIDENT_TYPES[0],
+            weatherCondition: WEATHER_CONDITIONS[0],
+            odometerKm: '',
+            vehicleDrivable: 'true',
+            driverName: claim.policyholder?.fullName || '',
+            driverLicenseNo: '',
+            driverLicenseStatus: 'VALID',
+            driverPhone: claim.policyholder?.phone || '',
+            docsVerified: 'true',
+            alcoholSuspected: 'false',
+            policeStation: '',
+            policeReportNo: claim.policeReportNo || '',
+            injuriesReported: 'false',
+            injuryDetails: '',
+            thirdPartyInvolved: 'false',
+            thirdPartyDetails: '',
+            damageSeverity: 'MODERATE',
+            damagedParts: '',
+            estimatedRepairCost: '',
+            recommendation: 'PROCEED_WITH_REPAIR',
+            damageDescription: '',
+            notes: '',
+          }}
+          validationSchema={assessorReportSchema}
+          onSubmit={async (values, { setSubmitting }) => {
+            try {
+              await claimApi.submitAssessment(id, {
+                siteVisitTime: values.siteVisitTime,
+                damageSeverity: values.damageSeverity,
+                damageDescription: values.damageDescription,
+                estimatedRepairCost: Number(values.estimatedRepairCost),
+                recommendation: values.recommendation,
+                notes: values.notes || null,
+                accidentType: values.accidentType || null,
+                weatherCondition: values.weatherCondition || null,
+                odometerKm: values.odometerKm !== '' ? Number(values.odometerKm) : null,
+                vehicleDrivable: values.vehicleDrivable === 'true',
+                driverName: values.driverName || null,
+                driverLicenseNo: values.driverLicenseNo || null,
+                driverLicenseStatus: values.driverLicenseStatus || null,
+                driverPhone: values.driverPhone || null,
+                docsVerified: values.docsVerified === 'true',
+                alcoholSuspected: values.alcoholSuspected === 'true',
+                policeStation: values.policeStation || null,
+                policeReportNo: values.policeReportNo || null,
+                injuriesReported: values.injuriesReported === 'true',
+                injuryDetails: values.injuriesReported === 'true' ? values.injuryDetails || null : null,
+                thirdPartyInvolved: values.thirdPartyInvolved === 'true',
+                thirdPartyDetails: values.thirdPartyInvolved === 'true' ? values.thirdPartyDetails || null : null,
+                damagedParts: values.damagedParts || null,
+              });
+              toast.success('On-site inspection report submitted!');
+              load();
+            } catch (err) {
+              toast.error(getErrorMessage(err));
+            } finally {
+              setSubmitting(false);
+            }
+          }}
+        >
+          {({ values, isSubmitting }) => (
+            <Form className="space-y-5">
+              <Card title="1. Site Visit & Incident Verification" subtitle="Record exact site visit time, accident category, road condition, and vehicle state">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <FormInput label="Site Visit Date & Time" name="siteVisitTime" type="datetime-local" />
-                  <FormSelect label="Damage Severity" name="damageSeverity">
-                    {DAMAGE_SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  <FormSelect label="Accident Type" name="accidentType">
+                    {ACCIDENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </FormSelect>
-                  <FormInput label="Preliminary Repair Cost (Rs.)" name="estimatedRepairCost" type="number" placeholder="125000" />
-                  <FormSelect label="Recommendation" name="recommendation">
-                    {ASSESSMENT_RECOMMENDATIONS.map((r) => <option key={r} value={r}>{r.replaceAll('_', ' ')}</option>)}
+                  <FormSelect label="Weather / Road Condition" name="weatherCondition">
+                    {WEATHER_CONDITIONS.map((w) => <option key={w} value={w}>{w}</option>)}
+                  </FormSelect>
+                  <FormInput label="Vehicle Odometer (km)" name="odometerKm" type="number" placeholder="e.g. 64500" />
+                  <FormSelect label="Is Vehicle Drivable?" name="vehicleDrivable">
+                    <option value="true">Yes — Drivable</option>
+                    <option value="false">No — Needs Towing</option>
                   </FormSelect>
                 </div>
-                <FormTextarea label="Damage Description & Site Findings" name="damageDescription" rows={4} />
-                <FormTextarea label="Additional Notes (Optional)" name="notes" rows={2} />
-                <Button type="submit" loading={isSubmitting} size="lg">Submit Assessment Report</Button>
-              </Form>
-            )}
-          </Formik>
-        )}
-      </Card>
+              </Card>
 
+              <Card title="2. Driver & Document Verification" subtitle="Verify driver identity, driving license validity, revenue license, and sobriety on-site">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <FormInput label="Driver's Full Name" name="driverName" placeholder="Driver at time of accident" />
+                  <FormInput label="Driving License Number" name="driverLicenseNo" placeholder="e.g. B1234567" />
+                  <FormSelect label="Driving License Status" name="driverLicenseStatus">
+                    <option value="VALID">Valid & Verified</option>
+                    <option value="EXPIRED">Expired</option>
+                    <option value="NOT_PRODUCED">Not Produced at Site</option>
+                  </FormSelect>
+                  <FormInput label="Driver Phone Number" name="driverPhone" placeholder="+94771234567" />
+                  <FormSelect label="Revenue License & Insurance Sticker" name="docsVerified">
+                    <option value="true">Valid & Verified</option>
+                    <option value="false">Expired / Missing</option>
+                  </FormSelect>
+                  <FormSelect label="Alcohol / Impairment Suspected?" name="alcoholSuspected">
+                    <option value="false">No</option>
+                    <option value="true">Yes — Flag for Review</option>
+                  </FormSelect>
+                </div>
+              </Card>
+
+              <Card title="3. Police Report, Injuries & Third-Party Involvement">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <FormInput label="Police Station" name="policeStation" placeholder="e.g. Kandy Police" />
+                    <FormInput label="Police Entry / Report No" name="policeReportNo" placeholder="e.g. CIB 112/2026" />
+                    <FormSelect label="Any Injuries Reported?" name="injuriesReported">
+                      <option value="false">No Injuries</option>
+                      <option value="true">Yes — Injuries Reported</option>
+                    </FormSelect>
+                    <FormSelect label="Third-Party Involved?" name="thirdPartyInvolved">
+                      <option value="false">No Third Party</option>
+                      <option value="true">Yes — Third Party Involved</option>
+                    </FormSelect>
+                  </div>
+
+                  {values.injuriesReported === 'true' && (
+                    <FormTextarea label="Injury Details" name="injuryDetails" rows={2} placeholder="Details of injured persons and hospital admission..." />
+                  )}
+
+                  {values.thirdPartyInvolved === 'true' && (
+                    <FormTextarea label="Third-Party Vehicle / Property Details" name="thirdPartyDetails" rows={2} placeholder="Third-party vehicle reg no, owner contact, or property damage..." />
+                  )}
+                </div>
+              </Card>
+
+              <Card title="4. Damage Assessment & Preliminary Valuation">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <FormSelect label="Damage Severity" name="damageSeverity">
+                      {DAMAGE_SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </FormSelect>
+                    <FormInput label="Preliminary Repair Cost (Rs.)" name="estimatedRepairCost" type="number" placeholder="125000" />
+                    <FormSelect label="Assessor Recommendation" name="recommendation">
+                      {ASSESSMENT_RECOMMENDATIONS.map((rec) => <option key={rec} value={rec}>{rec.replaceAll('_', ' ')}</option>)}
+                    </FormSelect>
+                  </div>
+                  <FormInput
+                    label="Damaged Parts / Panels"
+                    name="damagedParts"
+                    placeholder="e.g. Front bumper, left headlamp, bonnet, radiator grille"
+                  />
+                  <FormTextarea
+                    label="Detailed Site Findings & Technical Assessment"
+                    name="damageDescription"
+                    rows={4}
+                    placeholder="Describe physical damage observed, consistency with reported accident, and recommended repair scope..."
+                  />
+                  <FormTextarea label="Additional Notes (Optional)" name="notes" rows={2} placeholder="Any extra observations for the Claims Officer..." />
+                </div>
+
+                <div className="flex justify-end pt-4 mt-4 border-t border-slate-100">
+                  <Button type="submit" loading={isSubmitting} size="lg">
+                    <CheckCircle2 className="w-4 h-4" /> Submit On-Site Assessment Report
+                  </Button>
+                </div>
+              </Card>
+            </Form>
+          )}
+        </Formik>
+      )}
+
+      {/* Lightbox Modal for Photos */}
+      <Modal open={Boolean(previewDoc)} onClose={() => setPreviewDoc(null)} title={previewDoc?.fileName || 'Photo Preview'} maxWidth="max-w-3xl">
+        {previewDoc && (
+          <img src={previewDoc.fileUrl} alt={previewDoc.fileName} className="w-full max-h-[65vh] object-contain rounded-lg bg-slate-900" />
+        )}
+      </Modal>
+
+      {/* Flag Suspicious Modal */}
       <Modal open={flagOpen} onClose={() => setFlagOpen(false)} title="Flag Claim as Suspicious">
         <Formik
           initialValues={{ category: 'INCONSISTENT_DAMAGE', reason: '' }}
@@ -191,7 +487,7 @@ export default function AssessorCaseDetailPage() {
               </FormSelect>
               <FormTextarea label="Detailed Reason" name="reason" rows={4} placeholder="Describe why this claim appears suspicious..." />
               <div className="flex justify-end gap-2">
-                <Button variant="secondary" onClick={() => setFlagOpen(false)}>Cancel</Button>
+                <Button type="button" variant="secondary" onClick={() => setFlagOpen(false)}>Cancel</Button>
                 <Button type="submit" variant="danger" loading={isSubmitting}>Flag Claim</Button>
               </div>
             </Form>
