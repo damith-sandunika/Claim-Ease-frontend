@@ -109,6 +109,7 @@ export default function PolicyFormPage() {
           try {
             const payload = {
               ...values,
+              policyNumber: values.policyNumber?.trim() || null,
               policyholderId: Number(values.policyholderId),
               vehicleYear: Number(values.vehicleYear),
               engineCapacityCc: values.engineCapacityCc ? Number(values.engineCapacityCc) : null,

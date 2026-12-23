@@ -36,7 +36,12 @@ axiosInstance.interceptors.response.use(
 );
 
 export function getErrorMessage(error, fallback = 'Something went wrong') {
-  return error?.response?.data?.message || error?.message || fallback;
+  const data = error?.response?.data;
+  if (data?.errors && typeof data.errors === 'object') {
+    const firstErr = Object.values(data.errors)[0];
+    if (firstErr) return `${data.message ? `${data.message}: ` : ''}${firstErr}`;
+  }
+  return data?.message || error?.message || fallback;
 }
 
 export default axiosInstance;
