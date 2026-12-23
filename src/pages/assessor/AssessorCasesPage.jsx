@@ -6,6 +6,7 @@ import { assessorApi, claimApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, EmptyState, Spinner } from '../../components/common/UI';
 import { ClaimStatusBadge, SuspiciousBadge } from '../../components/claims/ClaimBadges';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { formatDateTime } from '../../utils/formatDate';
 import { SRI_LANKA_DISTRICTS } from '../../utils/sriLankaDistricts';
 
@@ -60,13 +61,12 @@ export default function AssessorCasesPage() {
   if (loading) return <Spinner text="Loading assigned cases..." />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Assessor Field Console</h1>
-          <p className="text-sm text-slate-500">Update your availability & GPS location to receive nearby accident dispatches.</p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Assessor Field Console"
+        subtitle="Update your availability & GPS location to receive nearby accident dispatches"
+        hideBack
+      />
 
       {profile && (
         <Card title="My Field Availability & Location">

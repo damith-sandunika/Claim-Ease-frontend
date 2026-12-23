@@ -6,6 +6,7 @@ import { suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, EmptyState, Modal, Spinner } from '../../components/common/UI';
 import { ClaimStatusBadge, SuspiciousBadge } from '../../components/claims/ClaimBadges';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 
 export default function SuspiciousClaimsPage() {
   const [claims, setClaims] = useState([]);
@@ -44,11 +45,11 @@ export default function SuspiciousClaimsPage() {
   if (loading) return <Spinner text="Loading flagged claims..." />;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Suspicious Claims Investigation</h1>
-        <p className="text-sm text-slate-500">Claims manually flagged by assessors or officers are held until you clear or confirm fraud.</p>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Suspicious Claims Investigation"
+        subtitle="Claims manually flagged by assessors or officers are held until you clear or confirm fraud"
+      />
 
       <Card title={`Active Suspicious Flags (${claims.length})`}>
         {claims.length === 0 ? (

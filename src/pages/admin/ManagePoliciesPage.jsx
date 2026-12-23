@@ -4,8 +4,9 @@ import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
-import { Button, Card, Modal, Spinner } from '../../components/common/UI';
+import { Button, Card, DataTable, Modal, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect } from '../../components/forms/FormikFields';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { policySchema } from '../../validations/schemas';
 import { COVER_TYPES, POLICY_STATUSES, VEHICLE_TYPES } from '../../utils/constants';
 import { formatRs } from '../../utils/formatCurrency';
@@ -33,58 +34,59 @@ export default function ManagePoliciesPage() {
   if (loading) return <Spinner text="Loading policies..." />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Vehicle Insurance Policies</h1>
-          <p className="text-sm text-slate-500">Manage insured vehicles, cover types, cover amounts (Rs.), and validity dates.</p>
-        </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> New Policy
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Vehicle Insurance Policies"
+        subtitle="Manage insured vehicles, cover types, cover amounts (Rs.), and validity dates"
+        actions={
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> New Policy
+          </Button>
+        }
+      />
 
-      <Card title={`All Policies (${policies.length})`}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                <th className="pb-3 pr-4">Policy #</th>
-                <th className="pb-3 pr-4">Holder & NIC</th>
-                <th className="pb-3 pr-4">Vehicle</th>
-                <th className="pb-3 pr-4">Cover & Limit</th>
-                <th className="pb-3 pr-4">Validity</th>
-                <th className="pb-3">Status</th>
+      <Card title={`All Policies (${policies.length})`} noPadding>
+        <div className="md:hidden divide-y divide-slate-100">
+          {policies.map((p) => (
+            <div key={p.id} className="p-4 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-blue-700">{p.policyNumber}</span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>{p.status}</span>
+              </div>
+              <p className="text-sm font-black text-slate-900">{p.vehicleRegNo} • {p.vehicleMake} {p.vehicleModel}</p>
+              <p className="text-xs text-slate-500">{p.holderName} ({p.holderNic})</p>
+              <p className="text-xs font-bold text-slate-800 pt-1">{formatRs(p.coverAmount)} • {p.coverType.replaceAll('_', ' ')}</p>
+            </div>
+          ))}
+        </div>
+        <div className="hidden md:block">
+          <DataTable headers={['Policy #', 'Holder & NIC', 'Vehicle', 'Cover & Limit', 'Validity', 'Status']}>
+            {policies.map((p) => (
+              <tr key={p.id} className="hover:bg-blue-50/30 transition-colors">
+                <td className="px-5 py-3.5 text-sm font-bold text-blue-700">{p.policyNumber}</td>
+                <td className="px-5 py-3.5">
+                  <span className="font-semibold text-sm block">{p.holderName}</span>
+                  <span className="text-xs text-slate-500">{p.holderNic}</span>
+                </td>
+                <td className="px-5 py-3.5">
+                  <span className="font-semibold text-sm block">{p.vehicleRegNo}</span>
+                  <span className="text-xs text-slate-500">{p.vehicleMake} {p.vehicleModel} ({p.vehicleType})</span>
+                </td>
+                <td className="px-5 py-3.5">
+                  <span className="font-bold text-sm block">{formatRs(p.coverAmount)}</span>
+                  <span className="text-xs text-slate-500">{p.coverType.replaceAll('_', ' ')}</span>
+                </td>
+                <td className="px-5 py-3.5 text-xs text-slate-600">
+                  {formatDate(p.startDate)} → {formatDate(p.endDate)}
+                </td>
+                <td className="px-5 py-3.5">
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${p.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                    {p.status}
+                  </span>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {policies.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50">
-                  <td className="py-3.5 pr-4 font-semibold text-indigo-700">{p.policyNumber}</td>
-                  <td className="py-3.5 pr-4">
-                    <span className="font-medium block">{p.holderName}</span>
-                    <span className="text-xs text-slate-500">{p.holderNic}</span>
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <span className="font-medium block">{p.vehicleRegNo}</span>
-                    <span className="text-xs text-slate-500">{p.vehicleMake} {p.vehicleModel} ({p.vehicleType})</span>
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <span className="font-semibold block">{formatRs(p.coverAmount)}</span>
-                    <span className="text-xs text-slate-500">{p.coverType.replaceAll('_', ' ')}</span>
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-slate-600">
-                    {formatDate(p.startDate)} → {formatDate(p.endDate)}
-                  </td>
-                  <td className="py-3.5">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${p.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                      {p.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            ))}
+          </DataTable>
         </div>
       </Card>
 

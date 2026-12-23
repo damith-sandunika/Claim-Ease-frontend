@@ -11,19 +11,19 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'inline-flex items-center justify-center gap-1.5 font-bold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
   const variants = {
-    primary: 'bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500 shadow-sm',
-    secondary: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-400',
-    danger: 'bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500 shadow-sm',
-    success: 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500 shadow-sm',
-    warning: 'bg-amber-500 text-white hover:bg-amber-600 focus:ring-amber-400 shadow-sm',
-    ghost: 'text-slate-600 hover:bg-slate-100 focus:ring-slate-400',
+    primary: 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm hover:shadow-md focus:ring-blue-500',
+    secondary: 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-xs focus:ring-slate-300',
+    danger: 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white shadow-sm focus:ring-rose-500',
+    success: 'bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white shadow-sm focus:ring-emerald-500',
+    warning: 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-sm focus:ring-amber-400',
+    ghost: 'text-slate-600 hover:bg-slate-100 focus:ring-slate-300',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2.5 text-sm',
-    lg: 'px-5 py-3 text-base',
+    md: 'px-4 py-2 text-xs sm:text-sm',
+    lg: 'px-5 py-2.5 text-sm',
   };
 
   return (
@@ -34,51 +34,58 @@ export function Button({
       {...props}
     >
       {loading && (
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
       )}
       {children}
     </button>
   );
 }
 
-export function Card({ children, className = '', title, subtitle, action }) {
+export function Card({ children, className = '', title, subtitle, action, noPadding = false }) {
   return (
-    <div className={`bg-white rounded-2xl border border-slate-200/80 shadow-sm ${className}`}>
+    <div className={`rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm overflow-hidden ${className}`}>
       {(title || action) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-100">
-          <div>
-            {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
-            {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 bg-slate-50/50">
+          <div className="min-w-0">
+            {title && <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">{title}</h2>}
+            {subtitle && <p className="text-[11px] sm:text-xs font-medium text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
-          {action && <div>{action}</div>}
+          {action && <div className="shrink-0">{action}</div>}
         </div>
       )}
-      <div className="p-6">{children}</div>
+      <div className={noPadding ? '' : 'p-4 sm:p-6'}>{children}</div>
     </div>
   );
 }
 
 export function StatCard({ label, value, subtext, icon: Icon, accent = 'indigo' }) {
-  const accents = {
-    indigo: 'bg-indigo-50 text-indigo-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    rose: 'bg-rose-50 text-rose-600',
-    sky: 'bg-sky-50 text-sky-600',
+  const gradients = {
+    indigo: 'from-indigo-500 to-purple-600',
+    blue: 'from-blue-600 to-indigo-600',
+    emerald: 'from-green-500 to-emerald-600',
+    amber: 'from-amber-500 to-orange-600',
+    rose: 'from-pink-500 to-rose-600',
+    sky: 'from-sky-500 to-blue-600',
   };
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1.5">{value}</p>
-          {subtext && <p className="text-xs text-slate-500 mt-1">{subtext}</p>}
-        </div>
+    <div className="group relative overflow-hidden rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all duration-200">
+      <div className="p-3.5 sm:p-4 flex items-center gap-3">
         {Icon && (
-          <div className={`p-3 rounded-xl ${accents[accent] || accents.indigo}`}>
-            <Icon className="h-5 w-5" />
+          <div
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br ${
+              gradients[accent] || gradients.indigo
+            } flex items-center justify-center shadow-xs shrink-0`}
+          >
+            <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
         )}
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+            {label}
+          </h3>
+          <p className="text-sm sm:text-lg font-black text-slate-900 truncate mt-0.5">{value}</p>
+          {subtext && <p className="text-[10px] font-medium text-slate-400 truncate">{subtext}</p>}
+        </div>
       </div>
     </div>
   );
@@ -87,18 +94,21 @@ export function StatCard({ label, value, subtext, icon: Icon, accent = 'indigo' 
 export function Modal({ open, onClose, title, children, maxWidth = 'max-w-xl' }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-      <div className={`w-full ${maxWidth} bg-white rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col`}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-200">
+      <div
+        className={`w-full ${maxWidth} bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/80 max-h-[90vh] flex flex-col animate-in zoom-in duration-200`}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/60 rounded-t-2xl">
+          <h3 className="text-sm sm:text-base font-extrabold text-slate-900">{title}</h3>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div className="p-5 overflow-y-auto custom-scrollbar">{children}</div>
       </div>
     </div>
   );
@@ -107,8 +117,8 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-xl' })
 export function Spinner({ text = 'Loading...' }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-3">
-      <div className="h-8 w-8 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent" />
-      <span className="text-sm font-medium">{text}</span>
+      <div className="h-8 w-8 animate-spin rounded-full border-3 border-blue-600 border-t-transparent" />
+      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{text}</span>
     </div>
   );
 }
@@ -117,13 +127,38 @@ export function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-12 px-4">
       {Icon && (
-        <div className="p-4 rounded-2xl bg-slate-100 text-slate-400 mb-3">
-          <Icon className="h-7 w-7" />
+        <div className="p-4 rounded-2xl bg-slate-100/80 text-slate-400 mb-3">
+          <Icon className="h-8 w-8" />
         </div>
       )}
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-      {description && <p className="text-xs text-slate-500 mt-1 max-w-sm">{description}</p>}
+      <h3 className="text-sm font-extrabold text-slate-800">{title}</h3>
+      {description && <p className="text-xs font-medium text-slate-500 mt-1 max-w-sm">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function DataTable({ headers, children, empty }) {
+  if (empty) return empty;
+  return (
+    <div className="overflow-x-auto custom-scrollbar">
+      <table className="min-w-full divide-y divide-slate-200">
+        <thead className="bg-slate-200/50 backdrop-blur-sm">
+          <tr>
+            {headers.map((h, idx) => (
+              <th
+                key={idx}
+                className={`px-3 py-2.5 md:px-5 md:py-3 text-[11px] text-slate-800 uppercase font-bold tracking-wider whitespace-nowrap ${
+                  h.align === 'right' ? 'text-right' : 'text-left'
+                }`}
+              >
+                {typeof h === 'string' ? h : h.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="bg-white divide-y divide-slate-100">{children}</tbody>
+      </table>
     </div>
   );
 }

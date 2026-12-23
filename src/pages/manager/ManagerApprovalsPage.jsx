@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { approvalApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, EmptyState, Modal, Spinner } from '../../components/common/UI';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 
 export default function ManagerApprovalsPage() {
   const [approvals, setApprovals] = useState([]);
@@ -43,11 +44,11 @@ export default function ManagerApprovalsPage() {
   if (loading) return <Spinner text="Loading pending approvals..." />;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Approval Queue</h1>
-        <p className="text-sm text-slate-500">Claims routed to your approval tier based on company approval rules.</p>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Approval Queue"
+        subtitle="Claims routed to your approval tier based on company approval rules"
+      />
 
       <Card title={`Pending Your Decision (${approvals.length})`}>
         {approvals.length === 0 ? (

@@ -4,8 +4,9 @@ import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { approvalApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
-import { Button, Card, Modal, Spinner } from '../../components/common/UI';
+import { Button, Card, DataTable, Modal, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect } from '../../components/forms/FormikFields';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { approvalRuleSchema } from '../../validations/schemas';
 import { formatRs } from '../../utils/formatCurrency';
 
@@ -41,54 +42,40 @@ export default function ApprovalRulesPage() {
   if (loading) return <Spinner text="Loading approval rules..." />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Multi-Level Approval Rules</h1>
-          <p className="text-sm text-slate-500">Define Rs. thresholds that determine which role must approve a claim.</p>
-        </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> Add Rule Tier
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Multi-Level Approval Rules"
+        subtitle="Define Rs. thresholds that determine which role must approve a claim"
+        actions={
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> Add Rule Tier
+          </Button>
+        }
+      />
 
-      <Card title="Configured Approval Thresholds">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                <th className="pb-3 pr-4">Level</th>
-                <th className="pb-3 pr-4">Rule Name</th>
-                <th className="pb-3 pr-4">Range (Rs.)</th>
-                <th className="pb-3 pr-4">Required Role</th>
-                <th className="pb-3 pr-4">Status</th>
-                <th className="pb-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {rules.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="py-3.5 pr-4 font-bold text-indigo-700">L{r.levelOrder}</td>
-                  <td className="py-3.5 pr-4 font-semibold text-slate-900">{r.ruleName}</td>
-                  <td className="py-3.5 pr-4 text-slate-700">
-                    {formatRs(r.minAmount)} — {r.maxAmount ? formatRs(r.maxAmount) : 'Unlimited'}
-                  </td>
-                  <td className="py-3.5 pr-4"><span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">{r.requiredRole}</span></td>
-                  <td className="py-3.5 pr-4">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${r.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                      {r.isActive ? 'ACTIVE' : 'INACTIVE'}
-                    </span>
-                  </td>
-                  <td className="py-3.5 text-right">
-                    {r.isActive && (
-                      <Button variant="secondary" size="sm" onClick={() => deactivate(r.id)}>Deactivate</Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Card title="Configured Approval Thresholds" noPadding>
+        <DataTable headers={['Level', 'Rule Name', 'Range (Rs.)', 'Required Role', 'Status', { label: 'Action', align: 'right' }]}>
+          {rules.map((r) => (
+            <tr key={r.id} className="hover:bg-blue-50/30 transition-colors">
+              <td className="px-5 py-3.5 text-sm font-black text-blue-700">L{r.levelOrder}</td>
+              <td className="px-5 py-3.5 text-sm font-bold text-slate-900">{r.ruleName}</td>
+              <td className="px-5 py-3.5 text-sm text-slate-700">
+                {formatRs(r.minAmount)} — {r.maxAmount ? formatRs(r.maxAmount) : 'Unlimited'}
+              </td>
+              <td className="px-5 py-3.5"><span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">{r.requiredRole}</span></td>
+              <td className="px-5 py-3.5">
+                <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${r.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  {r.isActive ? 'ACTIVE' : 'INACTIVE'}
+                </span>
+              </td>
+              <td className="px-5 py-3.5 text-right">
+                {r.isActive && (
+                  <Button variant="secondary" size="sm" onClick={() => deactivate(r.id)}>Deactivate</Button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </DataTable>
       </Card>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add Approval Rule Tier">

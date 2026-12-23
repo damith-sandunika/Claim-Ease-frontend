@@ -5,14 +5,17 @@ import { policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card } from '../../components/common/UI';
 import { FormInput } from '../../components/forms/FormikFields';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { linkPolicySchema } from '../../validations/schemas';
 
 export default function LinkPolicyPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="max-w-xl mx-auto">
-      <Card title="Link Vehicle Policy" subtitle="Connect your existing insurance policy to your ClaimEase account">
+    <div className="space-y-4">
+      <PageTitleBanner title="Link Vehicle Policy" subtitle="Connect your existing insurance policy to your ClaimEase account" />
+      <div className="max-w-xl mx-auto">
+      <Card title="Policy Verification Details">
         <Formik
           initialValues={{ policyNumber: '', vehicleRegNo: '', nicNumber: '' }}
           validationSchema={linkPolicySchema}
@@ -41,6 +44,7 @@ export default function LinkPolicyPage() {
           )}
         </Formik>
       </Card>
+      </div>
     </div>
   );
 }

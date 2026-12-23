@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Spinner } from '../../components/common/UI';
 import { ClaimStatusBadge, ClaimTimeline, SuspiciousBadge } from '../../components/claims/ClaimBadges';
 import LocationPickerMap from '../../components/map/LocationPickerMap';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { formatRs } from '../../utils/formatCurrency';
 import { formatDateTime } from '../../utils/formatDate';
 
@@ -49,19 +50,17 @@ export default function ClaimTrackingPage() {
   if (!claim) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">{claim.claimNumber}</h1>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title={`Claim ${claim.claimNumber}`}
+        subtitle={`${claim.policy.vehicleRegNo} (${claim.policy.vehicleMake} ${claim.policy.vehicleModel}) • Reported ${formatDateTime(claim.createdAt)}`}
+        actions={
+          <div className="flex items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            {claim.policy.vehicleRegNo} ({claim.policy.vehicleMake} {claim.policy.vehicleModel}) • Reported {formatDateTime(claim.createdAt)}
-          </p>
-        </div>
-      </div>
+        }
+      />
 
       {claim.status === 'REJECTED' && claim.rejectionReason && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3">

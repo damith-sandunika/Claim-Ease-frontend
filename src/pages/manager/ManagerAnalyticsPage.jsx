@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { reportApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Spinner, StatCard } from '../../components/common/UI';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { SRI_LANKA_DISTRICTS } from '../../utils/sriLankaDistricts';
 import { VEHICLE_TYPES } from '../../utils/constants';
 import { formatRs } from '../../utils/formatCurrency';
@@ -49,16 +50,16 @@ export default function ManagerAnalyticsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Claims Analytics & Performance</h1>
-          <p className="text-sm text-slate-500">Monitor claim volumes, settlement turnaround times, payouts by area & vehicle type.</p>
-        </div>
-        <Button onClick={handleExport}>
-          <Download className="h-4 w-4" /> Export CSV
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Claims Analytics & Performance"
+        subtitle="Monitor claim volumes, settlement turnaround times, payouts by area & vehicle type"
+        actions={
+          <Button size="sm" onClick={handleExport}>
+            <Download className="h-4 w-4" /> Export CSV
+          </Button>
+        }
+      />
 
       <Card>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">

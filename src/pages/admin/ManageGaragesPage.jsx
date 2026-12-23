@@ -4,8 +4,9 @@ import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { garageApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
-import { Button, Card, Modal, Spinner } from '../../components/common/UI';
+import { Button, Card, DataTable, Modal, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect } from '../../components/forms/FormikFields';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { createGarageSchema } from '../../validations/schemas';
 import { SRI_LANKA_DISTRICTS } from '../../utils/sriLankaDistricts';
 
@@ -41,59 +42,46 @@ export default function ManageGaragesPage() {
   if (loading) return <Spinner text="Loading garages..." />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Approved Garages Network</h1>
-          <p className="text-sm text-slate-500">Register and approve repair garages to receive estimate requests.</p>
-        </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> Register Garage
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title="Approved Garages Network"
+        subtitle="Register and approve repair garages to receive estimate requests"
+        actions={
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> Register Garage
+          </Button>
+        }
+      />
 
-      <Card title={`Registered Garages (${garages.length})`}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                <th className="pb-3 pr-4">Garage</th>
-                <th className="pb-3 pr-4">District & Address</th>
-                <th className="pb-3 pr-4">Contact</th>
-                <th className="pb-3 pr-4">Status</th>
-                <th className="pb-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {garages.map((g) => (
-                <tr key={g.id} className="hover:bg-slate-50">
-                  <td className="py-3.5 pr-4">
-                    <span className="font-semibold text-slate-900 block">{g.name}</span>
-                    <span className="text-xs text-slate-500">Reg: {g.registrationNo}</span>
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <span className="font-medium block">{g.district}</span>
-                    <span className="text-xs text-slate-500">{g.address}</span>
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-slate-600">
-                    <div>{g.contactPhone}</div>
-                    <div>{g.email}</div>
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${g.isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                      {g.isApproved ? 'APPROVED' : 'SUSPENDED'}
-                    </span>
-                  </td>
-                  <td className="py-3.5 text-right">
-                    <Button variant="secondary" size="sm" onClick={() => toggleApproval(g)}>
-                      {g.isApproved ? 'Suspend' : 'Approve'}
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Card title={`Registered Garages (${garages.length})`} noPadding>
+        <DataTable headers={['Garage', 'District & Address', 'Contact', 'Status', { label: 'Action', align: 'right' }]}>
+          {garages.map((g) => (
+            <tr key={g.id} className="hover:bg-blue-50/30 transition-colors">
+              <td className="px-5 py-3.5">
+                <span className="font-bold text-sm text-slate-900 block">{g.name}</span>
+                <span className="text-xs text-slate-500">Reg: {g.registrationNo}</span>
+              </td>
+              <td className="px-5 py-3.5">
+                <span className="font-semibold text-sm block">{g.district}</span>
+                <span className="text-xs text-slate-500">{g.address}</span>
+              </td>
+              <td className="px-5 py-3.5 text-xs text-slate-600">
+                <div>{g.contactPhone}</div>
+                <div>{g.email}</div>
+              </td>
+              <td className="px-5 py-3.5">
+                <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${g.isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                  {g.isApproved ? 'APPROVED' : 'SUSPENDED'}
+                </span>
+              </td>
+              <td className="px-5 py-3.5 text-right">
+                <Button variant="secondary" size="sm" onClick={() => toggleApproval(g)}>
+                  {g.isApproved ? 'Suspend' : 'Approve'}
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
       </Card>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Register Approved Garage">

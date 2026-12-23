@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
 import LocationPickerMap from '../../components/map/LocationPickerMap';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { createClaimSchema } from '../../validations/schemas';
 import { SRI_LANKA_DISTRICTS } from '../../utils/sriLankaDistricts';
 
@@ -28,11 +29,13 @@ export default function ReportAccidentPage() {
   if (loading) return <Spinner text="Loading your vehicles..." />;
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <Card
+    <div className="space-y-4">
+      <PageTitleBanner
         title="Report an Accident"
-        subtitle="Provide accident details, pin the spot on the map, and attach photos. The nearest available assessor will be dispatched automatically."
-      >
+        subtitle="Pin the spot on the map and attach photos — the nearest available assessor will be dispatched automatically"
+      />
+      <div className="max-w-3xl mx-auto">
+      <Card title="Accident Incident Form">
         <Formik
           initialValues={{
             policyId: policies[0]?.id ? String(policies[0].id) : '',
@@ -169,6 +172,7 @@ export default function ReportAccidentPage() {
           )}
         </Formik>
       </Card>
+      </div>
     </div>
   );
 }

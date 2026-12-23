@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Modal, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
 import { ClaimStatusBadge, ClaimTimeline, SuspiciousBadge } from '../../components/claims/ClaimBadges';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { flagSuspiciousSchema, paymentSchema } from '../../validations/schemas';
 import { PAYMENT_METHODS, RECIPIENT_TYPES, SUSPICIOUS_CATEGORIES } from '../../utils/constants';
 import { formatRs } from '../../utils/formatCurrency';
@@ -117,44 +118,36 @@ export default function OfficerClaimReviewPage() {
   const isClosed = claim.status === 'PAID' || claim.status === 'REJECTED';
 
   return (
-    <div className="space-y-6">
-      {/* Header & quick actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">{claim.claimNumber}</h1>
-            <ClaimStatusBadge status={claim.status} />
-            <SuspiciousBadge status={claim.suspiciousStatus} />
-          </div>
-          <p className="text-sm text-slate-500 mt-1">
-            {claim.policyholder.fullName} • {claim.policy.vehicleRegNo} ({claim.policy.vehicleType}) • {claim.district}
-          </p>
-        </div>
-
-        {!isClosed && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setAssignOpen(true)}>
-              <UserCheck className="h-4 w-4" /> Assign Assessor
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setInviteOpen(true)}>
-              <Wrench className="h-4 w-4" /> Request Estimates
-            </Button>
-            {claim.suspiciousStatus !== 'FLAGGED' && (
-              <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
-                <AlertTriangle className="h-4 w-4" /> Flag Suspicious
+    <div className="space-y-5">
+      <PageTitleBanner
+        title={claim.claimNumber}
+        subtitle={`${claim.policyholder.fullName} • ${claim.policy.vehicleRegNo} (${claim.policy.vehicleType}) • ${claim.district}`}
+        actions={
+          !isClosed && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setAssignOpen(true)}>
+                <UserCheck className="h-4 w-4" /> Assign Assessor
               </Button>
-            )}
-            {(claim.status === 'APPROVED' || claim.status === 'FINAL_BILL_SUBMITTED') && (
-              <Button variant="success" size="sm" onClick={() => setPaymentOpen(true)}>
-                <CreditCard className="h-4 w-4" /> Record Payment
+              <Button variant="secondary" size="sm" onClick={() => setInviteOpen(true)}>
+                <Wrench className="h-4 w-4" /> Request Estimates
               </Button>
-            )}
-            <Button variant="danger" size="sm" onClick={() => setRejectOpen(true)}>
-              <XCircle className="h-4 w-4" /> Reject Claim
-            </Button>
-          </div>
-        )}
-      </div>
+              {claim.suspiciousStatus !== 'FLAGGED' && (
+                <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
+                  <AlertTriangle className="h-4 w-4" /> Flag Suspicious
+                </Button>
+              )}
+              {(claim.status === 'APPROVED' || claim.status === 'FINAL_BILL_SUBMITTED') && (
+                <Button variant="success" size="sm" onClick={() => setPaymentOpen(true)}>
+                  <CreditCard className="h-4 w-4" /> Record Payment
+                </Button>
+              )}
+              <Button variant="danger" size="sm" onClick={() => setRejectOpen(true)}>
+                <XCircle className="h-4 w-4" /> Reject Claim
+              </Button>
+            </div>
+          )
+        }
+      />
 
       <Card><ClaimTimeline status={claim.status} /></Card>
 

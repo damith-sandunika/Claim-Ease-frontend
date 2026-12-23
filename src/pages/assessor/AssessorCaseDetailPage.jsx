@@ -9,6 +9,7 @@ import { Button, Card, Modal, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
 import { ClaimStatusBadge, SuspiciousBadge } from '../../components/claims/ClaimBadges';
 import LocationPickerMap from '../../components/map/LocationPickerMap';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { assessorReportSchema, flagSuspiciousSchema } from '../../validations/schemas';
 import { ASSESSMENT_RECOMMENDATIONS, DAMAGE_SEVERITIES, SUSPICIOUS_CATEGORIES } from '../../utils/constants';
 import { formatRs } from '../../utils/formatCurrency';
@@ -54,24 +55,22 @@ export default function AssessorCaseDetailPage() {
   if (!claim) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">{claim.claimNumber}</h1>
+    <div className="space-y-5">
+      <PageTitleBanner
+        title={claim.claimNumber}
+        subtitle={`${claim.policy.vehicleRegNo} • ${claim.locationAddress}, ${claim.district}`}
+        actions={
+          <div className="flex items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
+            {claim.suspiciousStatus !== 'FLAGGED' && claim.status !== 'PAID' && claim.status !== 'REJECTED' && (
+              <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
+                <AlertTriangle className="h-4 w-4" /> Flag Suspicious
+              </Button>
+            )}
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            {claim.policy.vehicleRegNo} • {claim.locationAddress}, {claim.district}
-          </p>
-        </div>
-        {claim.suspiciousStatus !== 'FLAGGED' && claim.status !== 'PAID' && claim.status !== 'REJECTED' && (
-          <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
-            <AlertTriangle className="h-4 w-4" /> Flag Suspicious
-          </Button>
-        )}
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card title="Accident Location">
