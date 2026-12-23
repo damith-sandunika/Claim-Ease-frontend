@@ -13,6 +13,7 @@ import {
   Link2,
   Mail,
   MessageSquare,
+  Settings,
   Shield,
   Sliders,
   Tag,
@@ -65,6 +66,7 @@ const NAV_BY_ROLE = {
     { to: '/manager/approvals', label: 'Pending Approvals', icon: CheckSquare },
     { to: '/manager/analytics', label: 'Analytics & Reports', icon: BarChart3 },
     { to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
+    { to: '/admin/settings', label: 'System Settings', icon: Settings },
   ],
 };
 

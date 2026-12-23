@@ -47,6 +47,7 @@ import NotificationTemplatesPage from '../pages/admin/NotificationTemplatesPage'
 import EditNotificationTemplatePage from '../pages/admin/EditNotificationTemplatePage';
 import NotificationLogsPage from '../pages/admin/NotificationLogsPage';
 import AuditLogsPage from '../pages/admin/AuditLogsPage';
+import SystemSettingsPage from '../pages/admin/SystemSettingsPage';
 
 function HomeRedirect() {
   const { user, isAuthenticated } = useAuth();
@@ -127,6 +128,7 @@ export default function AppRoutes() {
             <Route path="/admin/approval-rules/:id/edit" element={<ApprovalRuleFormPage />} />
             <Route path="/admin/notification-templates" element={<NotificationTemplatesPage />} />
             <Route path="/admin/notification-templates/:id/edit" element={<EditNotificationTemplatePage />} />
+            <Route path="/admin/settings" element={<SystemSettingsPage />} />
           </Route>
         </Route>
       </Route>

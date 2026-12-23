@@ -114,4 +114,6 @@ export const adminApi = {
   updateTemplate: (id, payload) => api.put(`/admin/notification-templates/${id}`, payload).then((r) => r.data.data),
   getNotificationLogs: (channel) =>
     api.get('/notification-logs', { params: channel ? { channel } : {} }).then((r) => r.data.data),
+  getSettings: () => api.get('/admin/settings').then((r) => r.data.data),
+  updateSettings: (settings) => api.put('/admin/settings', { settings }).then((r) => r.data.data),
 };
