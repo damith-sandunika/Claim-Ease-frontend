@@ -28,7 +28,7 @@ import ManagerApprovalsPage from '../pages/manager/ManagerApprovalsPage';
 import SuspiciousClaimsPage from '../pages/manager/SuspiciousClaimsPage';
 import ManagerAnalyticsPage from '../pages/manager/ManagerAnalyticsPage';
 import SystemDashboardPage from '../pages/dashboard/SystemDashboardPage';
-import ClaimVoucherPage from '../pages/claims/ClaimVoucherPage';
+import PrintableDocumentPage from '../pages/claims/PrintableDocumentPage';
 
 import ManageUsersPage from '../pages/admin/ManageUsersPage';
 import CreateStaffPage from '../pages/admin/CreateStaffPage';
@@ -50,6 +50,8 @@ import EditNotificationTemplatePage from '../pages/admin/EditNotificationTemplat
 import NotificationLogsPage from '../pages/admin/NotificationLogsPage';
 import AuditLogsPage from '../pages/admin/AuditLogsPage';
 import SystemSettingsPage from '../pages/admin/SystemSettingsPage';
+import DocumentLayoutsPage from '../pages/admin/DocumentLayoutsPage';
+import EditDocumentLayoutPage from '../pages/admin/EditDocumentLayoutPage';
 
 function HomeRedirect() {
   const { user, isAuthenticated } = useAuth();
@@ -67,8 +69,10 @@ export default function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          {/* Printable Claim Voucher (any authorized claim viewer) */}
-          <Route path="/claims/:id/voucher" element={<ClaimVoucherPage />} />
+          {/* Dynamic Printable Documents (any authorized viewer) */}
+          <Route path="/claims/:id/voucher" element={<PrintableDocumentPage entityType="claim" defaultLayoutCode="SETTLEMENT_VOUCHER" />} />
+          <Route path="/print/claim/:id/:code" element={<PrintableDocumentPage entityType="claim" />} />
+          <Route path="/print/policy/:id/:code" element={<PrintableDocumentPage entityType="policy" />} />
 
           {/* Policyholder */}
           <Route element={<RoleRoute allowedRoles={[ROLES.POLICYHOLDER]} />}>
@@ -130,6 +134,8 @@ export default function AppRoutes() {
             <Route path="/admin/approval-rules" element={<ApprovalRulesPage />} />
             <Route path="/admin/approval-rules/new" element={<ApprovalRuleFormPage />} />
             <Route path="/admin/approval-rules/:id/edit" element={<ApprovalRuleFormPage />} />
+            <Route path="/admin/document-layouts" element={<DocumentLayoutsPage />} />
+            <Route path="/admin/document-layouts/:code/edit" element={<EditDocumentLayoutPage />} />
             <Route path="/admin/notification-templates" element={<NotificationTemplatesPage />} />
             <Route path="/admin/notification-templates/:id/edit" element={<EditNotificationTemplatePage />} />
             <Route path="/admin/settings" element={<SystemSettingsPage />} />

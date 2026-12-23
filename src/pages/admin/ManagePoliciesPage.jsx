@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit3, Plus } from 'lucide-react';
+import { Edit3, Plus, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -55,9 +55,14 @@ export default function ManagePoliciesPage() {
               <p className="text-xs text-slate-500">{p.holderName} ({p.holderNic})</p>
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs font-bold text-slate-800">{formatRs(p.coverAmount)}</span>
-                <Link to={`/admin/policies/${p.id}/edit`}>
-                  <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
-                </Link>
+                <div className="flex items-center gap-1.5">
+                  <Link to={`/print/policy/${p.id}/POLICY_CERTIFICATE`}>
+                    <Button size="sm" variant="secondary" title="Print Policy Certificate"><Printer className="w-3.5 h-3.5" /></Button>
+                  </Link>
+                  <Link to={`/admin/policies/${p.id}/edit`}>
+                    <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
@@ -88,9 +93,14 @@ export default function ManagePoliciesPage() {
                   </span>
                 </td>
                 <td className="px-5 py-3.5 text-right">
-                  <Link to={`/admin/policies/${p.id}/edit`}>
-                    <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
-                  </Link>
+                  <div className="inline-flex items-center gap-1.5">
+                    <Link to={`/print/policy/${p.id}/POLICY_CERTIFICATE`}>
+                      <Button size="sm" variant="secondary" title="Print Policy Certificate"><Printer className="w-3.5 h-3.5" /> Print</Button>
+                    </Link>
+                    <Link to={`/admin/policies/${p.id}/edit`}>
+                      <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ))}

@@ -119,3 +119,14 @@ export const adminApi = {
   getSettings: () => api.get('/admin/settings').then((r) => r.data.data),
   updateSettings: (settings) => api.put('/admin/settings', { settings }).then((r) => r.data.data),
 };
+
+export const settingsApi = {
+  getBranding: () => api.get('/settings/branding').then((r) => r.data.data),
+};
+
+export const documentLayoutApi = {
+  list: () => api.get('/document-layouts').then((r) => r.data.data),
+  getByCode: (code) => api.get(`/document-layouts/${code}`).then((r) => r.data.data),
+  update: (code, payload) => api.put(`/admin/document-layouts/${code}`, payload).then((r) => r.data.data),
+  reset: (code) => api.post(`/admin/document-layouts/${code}/reset`).then((r) => r.data.data),
+};

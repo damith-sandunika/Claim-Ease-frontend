@@ -55,12 +55,24 @@ export default function ClaimTrackingPage() {
         title={`Claim ${claim.claimNumber}`}
         subtitle={`${claim.policy.vehicleRegNo} (${claim.policy.vehicleMake} ${claim.policy.vehicleModel}) • Reported ${formatDateTime(claim.createdAt)}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
+            <Link to={`/print/claim/${id}/CLAIM_ACKNOWLEDGEMENT`}>
+              <Button variant="secondary" size="sm">
+                <Printer className="w-3.5 h-3.5" /> Ack. Receipt
+              </Button>
+            </Link>
+            {claim.status === 'PAID' && (
+              <Link to={`/print/claim/${id}/PAYMENT_ADVICE`}>
+                <Button variant="secondary" size="sm">
+                  <Printer className="w-3.5 h-3.5" /> Payment Advice
+                </Button>
+              </Link>
+            )}
             <Link to={`/claims/${id}/voucher`}>
               <Button variant="secondary" size="sm">
-                <Printer className="w-3.5 h-3.5" /> Print Voucher
+                <Printer className="w-3.5 h-3.5" /> Settlement Voucher
               </Button>
             </Link>
           </div>
@@ -68,12 +80,19 @@ export default function ClaimTrackingPage() {
       />
 
       {claim.status === 'REJECTED' && claim.rejectionReason && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3">
-          <XCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
-          <div>
-            <h3 className="text-sm font-bold text-rose-900">Claim Rejection Reason</h3>
-            <p className="text-sm text-rose-800 mt-1">{claim.rejectionReason}</p>
+        <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <XCircle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-bold text-rose-900">Claim Rejection Reason</h3>
+              <p className="text-sm text-rose-800 mt-1">{claim.rejectionReason}</p>
+            </div>
           </div>
+          <Link to={`/print/claim/${id}/CLAIM_REJECTION_LETTER`}>
+            <Button variant="danger" size="sm">
+              <Printer className="w-3.5 h-3.5" /> Rejection Letter
+            </Button>
+          </Link>
         </div>
       )}
 

@@ -304,12 +304,19 @@ export default function OfficerClaimReviewPage() {
 
       {/* Rejection / Suspicious Global Alerts */}
       {claim.status === 'REJECTED' && claim.rejectionReason && (
-        <div className="p-4 rounded-lg bg-rose-50 border border-rose-300 flex items-start gap-3">
-          <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-          <div className="text-xs text-rose-900">
-            <strong className="block text-sm">Claim Rejected</strong>
-            <p className="mt-0.5">{claim.rejectionReason}</p>
+        <div className="p-4 rounded-lg bg-rose-50 border border-rose-300 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <div className="text-xs text-rose-900">
+              <strong className="block text-sm">Claim Rejected</strong>
+              <p className="mt-0.5">{claim.rejectionReason}</p>
+            </div>
           </div>
+          <Link to={`/print/claim/${id}/CLAIM_REJECTION_LETTER`}>
+            <Button variant="danger" size="sm">
+              <Printer className="w-3.5 h-3.5" /> Print Rejection Letter
+            </Button>
+          </Link>
         </div>
       )}
 
@@ -344,7 +351,23 @@ export default function OfficerClaimReviewPage() {
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card title="Policy & Automated Validity Check">
+            <Card
+              title="Policy & Automated Validity Check"
+              action={
+                <div className="flex items-center gap-1.5">
+                  <Link to={`/print/policy/${claim.policy.id}/POLICY_CERTIFICATE`}>
+                    <Button variant="secondary" size="sm">
+                      <Printer className="w-3.5 h-3.5" /> Policy Cert
+                    </Button>
+                  </Link>
+                  <Link to={`/print/claim/${id}/CLAIM_ACKNOWLEDGEMENT`}>
+                    <Button variant="secondary" size="sm">
+                      <Printer className="w-3.5 h-3.5" /> Ack. Receipt
+                    </Button>
+                  </Link>
+                </div>
+              }
+            >
               <div className={`p-3.5 rounded-lg text-xs flex items-start gap-2.5 mb-4 ${
                 claim.policyCheckPassed ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'
               }`}>
@@ -429,7 +452,16 @@ export default function OfficerClaimReviewPage() {
             )}
           </Card>
 
-          <Card title="Assessor Site Inspection Report">
+          <Card
+            title="Assessor Site Inspection Report"
+            action={
+              <Link to={`/print/claim/${id}/ASSESSOR_REPORT`}>
+                <Button variant="secondary" size="sm">
+                  <Printer className="w-3.5 h-3.5" /> Print Inspection Report
+                </Button>
+              </Link>
+            }
+          >
             {claim.assessorReport ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs">
@@ -468,11 +500,18 @@ export default function OfficerClaimReviewPage() {
                 : 'Invite approved garages to submit standardized itemized estimates'
             }
             action={
-              !isClosed && (
-                <Button size="sm" onClick={() => setInviteOpen(true)}>
-                  <Wrench className="w-3.5 h-3.5" /> Request Estimates
-                </Button>
-              )
+              <div className="flex items-center gap-2">
+                <Link to={`/print/claim/${id}/GARAGE_WORK_ORDER`}>
+                  <Button variant="secondary" size="sm">
+                    <Printer className="w-3.5 h-3.5" /> Print Work Order
+                  </Button>
+                </Link>
+                {!isClosed && (
+                  <Button size="sm" onClick={() => setInviteOpen(true)}>
+                    <Wrench className="w-3.5 h-3.5" /> Request Estimates
+                  </Button>
+                )}
+              </div>
             }
           >
             {!comparison || comparison.estimates.length === 0 ? (
@@ -558,9 +597,16 @@ export default function OfficerClaimReviewPage() {
             title="Multi-Level Approval Chain"
             subtitle="Approval tiers automatically matched based on recommended payout (Rs.)"
             action={
-              <Link to="/manager/approvals">
-                <Button variant="secondary" size="sm">Open Approval Queue</Button>
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link to={`/print/claim/${id}/GARAGE_WORK_ORDER`}>
+                  <Button variant="secondary" size="sm">
+                    <Printer className="w-3.5 h-3.5" /> Print Work Order
+                  </Button>
+                </Link>
+                <Link to="/manager/approvals">
+                  <Button variant="secondary" size="sm">Open Approval Queue</Button>
+                </Link>
+              </div>
             }
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
@@ -598,7 +644,16 @@ export default function OfficerClaimReviewPage() {
 
       {/* ==================== STEP 5: FINAL BILL ==================== */}
       {activeStepKey === 'final-bill' && (
-        <Card title="Final Repair Bill & Invoice">
+        <Card
+          title="Final Repair Bill & Invoice"
+          action={
+            <Link to={`/print/claim/${id}/SETTLEMENT_VOUCHER`}>
+              <Button variant="secondary" size="sm">
+                <Printer className="w-3.5 h-3.5" /> Print Settlement Voucher
+              </Button>
+            </Link>
+          }
+        >
           {claim.finalBill ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs">
@@ -645,8 +700,11 @@ export default function OfficerClaimReviewPage() {
                 <div><span className="text-emerald-700 uppercase font-bold text-[10px] block">Paid By & Date</span><strong className="text-emerald-900">{claim.payment.paidByName} • {formatDateTime(claim.payment.paidAt)}</strong></div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link to={`/claims/${id}/voucher`}>
-                  <Button size="sm"><Printer className="w-3.5 h-3.5" /> Print / Download Settlement Voucher</Button>
+                <Link to={`/print/claim/${id}/PAYMENT_ADVICE`}>
+                  <Button size="sm"><Printer className="w-3.5 h-3.5" /> Print Payment Advice</Button>
+                </Link>
+                <Link to={`/print/claim/${id}/SETTLEMENT_VOUCHER`}>
+                  <Button variant="secondary" size="sm"><Printer className="w-3.5 h-3.5" /> Print Settlement Voucher</Button>
                 </Link>
                 {claim.payment.receiptUrl && (
                   <a href={claim.payment.receiptUrl} target="_blank" rel="noreferrer">
@@ -679,7 +737,17 @@ export default function OfficerClaimReviewPage() {
             <DocumentGallery docs={docs} onPreview={setPreviewDoc} />
           </Card>
 
-          <Card title={`Immutable Claim Audit Trail (${claim.auditTrail.length})`} subtitle="Every decision, approval, flag, and status change recorded with actor, timestamp, and reason">
+          <Card
+            title={`Immutable Claim Audit Trail (${claim.auditTrail.length})`}
+            subtitle="Every decision, approval, flag, and status change recorded with actor, timestamp, and reason"
+            action={
+              <Link to={`/print/claim/${id}/AUDIT_DOSSIER`}>
+                <Button variant="secondary" size="sm">
+                  <Printer className="w-3.5 h-3.5" /> Print Audit Dossier
+                </Button>
+              </Link>
+            }
+          >
             <div className="space-y-2">
               {claim.auditTrail.map((log) => (
                 <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 text-xs p-3 rounded-md bg-slate-50 border border-slate-100">
