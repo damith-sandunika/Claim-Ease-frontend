@@ -39,18 +39,11 @@ export default function PolicyholderDashboard() {
         subtitle="Manage your insured vehicles, report accidents, and track claims in real time"
         hideBack
         actions={
-          <>
-            <Link to="/policies/link">
-              <Button variant="secondary" size="sm">
-                <Link2 className="h-4 w-4" /> Link Policy
-              </Button>
-            </Link>
-            <Link to="/claims/new">
-              <Button size="sm">
-                <FilePlus2 className="h-4 w-4" /> Report Accident
-              </Button>
-            </Link>
-          </>
+          <Link to="/claims/new">
+            <Button size="sm">
+              <FilePlus2 className="h-4 w-4" /> Report Accident
+            </Button>
+          </Link>
         }
       />
 
@@ -78,13 +71,8 @@ export default function PolicyholderDashboard() {
         {policies.length === 0 ? (
           <EmptyState
             icon={Car}
-            title="No policies linked yet"
-            description="Link your vehicle insurance policy using your policy number, vehicle registration, and NIC."
-            action={
-              <Link to="/policies/link">
-                <Button size="sm">Link Your First Policy</Button>
-              </Link>
-            }
+            title="No policies assigned yet"
+            description="Your insured vehicles will appear here automatically once issued by your insurance branch."
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

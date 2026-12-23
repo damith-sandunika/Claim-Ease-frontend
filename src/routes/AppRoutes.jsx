@@ -10,7 +10,6 @@ import RegisterPage from '../pages/auth/RegisterPage';
 import UnauthorizedPage from '../pages/auth/UnauthorizedPage';
 
 import PolicyholderDashboard from '../pages/policyholder/PolicyholderDashboard';
-import LinkPolicyPage from '../pages/policyholder/LinkPolicyPage';
 import ReportAccidentPage from '../pages/policyholder/ReportAccidentPage';
 import ClaimTrackingPage from '../pages/policyholder/ClaimTrackingPage';
 
@@ -78,7 +77,6 @@ export default function AppRoutes() {
           {/* Policyholder */}
           <Route element={<RoleRoute allowedRoles={[ROLES.POLICYHOLDER]} />}>
             <Route path="/dashboard" element={<PolicyholderDashboard />} />
-            <Route path="/policies/link" element={<LinkPolicyPage />} />
             <Route path="/claims/new" element={<ReportAccidentPage />} />
             <Route path="/claims/:id" element={<ClaimTrackingPage />} />
           </Route>

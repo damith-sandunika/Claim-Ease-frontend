@@ -32,7 +32,6 @@ const NAV_BY_ROLE = {
   POLICYHOLDER: [
     { to: '/dashboard', label: 'My Dashboard', icon: LayoutDashboard },
     { to: '/claims/new', label: 'Report Accident', icon: FilePlus2 },
-    { to: '/policies/link', label: 'Link Policy', icon: Link2 },
   ],
   ASSESSOR: [
     { to: '/assessor/dashboard', label: 'Dashboard', icon: LayoutDashboard },

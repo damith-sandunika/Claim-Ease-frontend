@@ -13,7 +13,6 @@ export const policyApi = {
   getExpiring: (days = 30) => api.get('/policies/expiring', { params: { days } }).then((r) => r.data.data),
   create: (payload) => api.post('/policies', payload).then((r) => r.data.data),
   update: (id, payload) => api.put(`/policies/${id}`, payload).then((r) => r.data.data),
-  link: (payload) => api.post('/policies/link', payload).then((r) => r.data.data),
 };
 
 export const claimApi = {

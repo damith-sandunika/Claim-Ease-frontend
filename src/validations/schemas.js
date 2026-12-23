@@ -13,12 +13,6 @@ export const registerSchema = Yup.object({
   password: Yup.string().min(6, 'Minimum 6 characters').required('Password is required'),
 });
 
-export const linkPolicySchema = Yup.object({
-  policyNumber: Yup.string().required('Policy number is required'),
-  vehicleRegNo: Yup.string().required('Vehicle registration number is required'),
-  nicNumber: Yup.string().required('NIC number is required'),
-});
-
 export const policySchema = Yup.object({
   policyNumber: Yup.string().notRequired(),
   policyholderId: Yup.string().required('Please select a policyholder'),
