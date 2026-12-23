@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
+import { UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi, masterDataApi, policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -143,7 +144,29 @@ export default function PolicyFormPage() {
         {({ values, setFieldValue, isSubmitting }) => (
           <Form className="space-y-5 w-full">
             {/* Section 1: Policyholder Details */}
-            <Card title="1. Policyholder & Account Linking" subtitle="Select an existing registered policyholder to auto-fill or enter details manually">
+            <Card
+              title="1. Policyholder & Account Linking"
+              subtitle="Select an existing registered policyholder to auto-fill or create a new one"
+              action={
+                <Link to="/admin/policyholders/new?returnTo=/admin/policies/new">
+                  <Button variant="secondary" size="sm">
+                    <UserPlus className="w-3.5 h-3.5" /> New Policyholder
+                  </Button>
+                </Link>
+              }
+            >
+              {policyholders.length === 0 && (
+                <div className="mb-4 p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs font-semibold text-amber-900">
+                    No registered policyholders found in the system yet. Create a policyholder account first or enter holder details manually below.
+                  </p>
+                  <Link to="/admin/policyholders/new?returnTo=/admin/policies/new">
+                    <Button size="sm">
+                      <UserPlus className="w-3.5 h-3.5" /> Create Policyholder
+                    </Button>
+                  </Link>
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <FormInput label="Policy Number" name="policyNumber" disabled={isEdit} />
                 <div className="space-y-1.5">

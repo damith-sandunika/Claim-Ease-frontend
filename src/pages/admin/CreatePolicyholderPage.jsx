@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
@@ -10,13 +10,15 @@ import { registerSchema } from '../../validations/schemas';
 
 export default function CreatePolicyholderPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get('returnTo') || '/admin/policyholders';
 
   return (
     <div className="space-y-5">
       <PageTitleBanner
         title="Add Policyholder"
         subtitle="Create a customer account with NIC details for policy linking & claim reporting"
-        backHref="/admin/policyholders"
+        backHref={returnTo}
       />
 
       <div className="w-full">
@@ -28,7 +30,7 @@ export default function CreatePolicyholderPage() {
               try {
                 await adminApi.createUser({ ...values, role: 'POLICYHOLDER' });
                 toast.success('Policyholder account created!');
-                navigate('/admin/policyholders');
+                navigate(returnTo);
               } catch (err) {
                 toast.error(getErrorMessage(err));
               } finally {
@@ -48,7 +50,7 @@ export default function CreatePolicyholderPage() {
                   <FormInput label="Initial Password" name="password" type="password" />
                 </div>
                 <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
-                  <Button variant="secondary" onClick={() => navigate('/admin/policyholders')}>Cancel</Button>
+                  <Button variant="secondary" onClick={() => navigate(returnTo)}>Cancel</Button>
                   <Button type="submit" loading={isSubmitting}>Create Policyholder</Button>
                 </div>
               </Form>
