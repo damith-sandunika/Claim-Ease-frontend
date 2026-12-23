@@ -51,7 +51,7 @@ export default function MasterTypeFormPage({ kind }) {
         backHref={basePath}
       />
 
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full">
         <Card title={`${label} Details`}>
           <Formik
             enableReinitialize

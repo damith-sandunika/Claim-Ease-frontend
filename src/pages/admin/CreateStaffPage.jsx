@@ -20,7 +20,7 @@ export default function CreateStaffPage() {
         backHref="/admin/users"
       />
 
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full">
         <Card title="Staff Account Information">
           <Formik
             initialValues={{ fullName: '', email: '', phone: '', password: '', role: 'ASSESSOR', district: 'Colombo' }}

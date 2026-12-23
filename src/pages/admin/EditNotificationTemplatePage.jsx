@@ -53,7 +53,7 @@ export default function EditNotificationTemplatePage() {
         backHref="/admin/notification-templates"
       />
 
-      <div className="max-w-4xl mx-auto">
+      <div className="w-full">
         <Formik
           initialValues={{
             name: template.name || '',

@@ -15,7 +15,7 @@ export default function SubmitEstimatePage() {
   const navigate = useNavigate();
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="w-full">
       <Card title="Submit Itemized Repair Estimate" subtitle="Standardized breakdown for side-by-side officer comparison">
         <Formik
           initialValues={{

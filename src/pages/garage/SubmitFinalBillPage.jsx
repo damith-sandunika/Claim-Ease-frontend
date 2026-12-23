@@ -15,7 +15,7 @@ export default function SubmitFinalBillPage() {
   const [uploading, setUploading] = useState(false);
 
   return (
-    <div className="max-w-xl mx-auto">
+    <div className="w-full">
       <Card title="Submit Final Repair Bill" subtitle="Upload the final garage invoice and submit the settlement amount">
         <Formik
           initialValues={{ finalAmount: '', invoiceUrl: '', varianceNotes: '' }}

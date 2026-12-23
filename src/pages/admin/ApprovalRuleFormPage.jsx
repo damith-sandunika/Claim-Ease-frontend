@@ -56,7 +56,7 @@ export default function ApprovalRuleFormPage() {
         backHref="/admin/approval-rules"
       />
 
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full">
         <Card title="Approval Tier Configuration">
           <Formik
             enableReinitialize

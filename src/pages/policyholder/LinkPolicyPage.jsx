@@ -14,7 +14,7 @@ export default function LinkPolicyPage() {
   return (
     <div className="space-y-4">
       <PageTitleBanner title="Link Vehicle Policy" subtitle="Connect your existing insurance policy to your ClaimEase account" />
-      <div className="max-w-xl mx-auto">
+      <div className="w-full">
       <Card title="Policy Verification Details">
         <Formik
           initialValues={{ policyNumber: '', vehicleRegNo: '', nicNumber: '' }}

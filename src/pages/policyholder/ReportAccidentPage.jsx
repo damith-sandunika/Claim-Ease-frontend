@@ -34,7 +34,7 @@ export default function ReportAccidentPage() {
         title="Report an Accident"
         subtitle="Pin the spot on the map and attach photos — the nearest available assessor will be dispatched automatically"
       />
-      <div className="max-w-3xl mx-auto">
+      <div className="w-full">
       <Card title="Accident Incident Form">
         <Formik
           initialValues={{

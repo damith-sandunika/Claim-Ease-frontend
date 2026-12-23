@@ -20,7 +20,7 @@ export default function CreateGaragePage() {
         backHref="/admin/garages"
       />
 
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full">
         <Card title="Garage Profile & Portal Account">
           <Formik
             initialValues={{ name: '', registrationNo: '', district: 'Colombo', address: '', contactPhone: '', email: '', password: '' }}

@@ -19,7 +19,7 @@ export default function CreatePolicyholderPage() {
         backHref="/admin/policyholders"
       />
 
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full">
         <Card title="Policyholder Information">
           <Formik
             initialValues={{ fullName: '', email: '', phone: '', nicNumber: '', password: '' }}
