@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
-import { Save } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Save, Wand2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -28,6 +28,12 @@ const editStaffSchema = Yup.object({
   phone: Yup.string().min(9, 'Valid phone required').required('Phone is required'),
   role: Yup.string().required('Role is required'),
   newPassword: Yup.string().min(6, 'Minimum 6 characters').notRequired(),
+  confirmPassword: Yup.string().when('newPassword', {
+    is: (val) => Boolean(val && val.length > 0),
+    then: (schema) =>
+      schema.required('Please confirm the new password').oneOf([Yup.ref('newPassword')], 'Passwords do not match'),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 });
 
 export default function EditStaffPage() {
@@ -35,6 +41,7 @@ export default function EditStaffPage() {
   const navigate = useNavigate();
   const [staff, setStaff] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showPwd, setShowPwd] = useState(false);
 
   useEffect(() => {
     adminApi
@@ -75,6 +82,7 @@ export default function EditStaffPage() {
           role: staff.role || 'ASSESSOR',
           isActive: Boolean(staff.isActive),
           newPassword: '',
+          confirmPassword: '',
           district: staff.assessorProfile?.district || 'Colombo',
           currentLat: staff.assessorProfile?.currentLat ?? '',
           currentLng: staff.assessorProfile?.currentLng ?? '',
@@ -135,22 +143,6 @@ export default function EditStaffPage() {
                 <FormInput label="Designation / Job Title" name="designation" placeholder="e.g. Senior Field Assessor" />
                 <FormInput label="Branch / Office Location" name="branch" placeholder="Colombo Head Office" />
                 <FormInput label="Joined Date" name="joinedDate" type="date" />
-                <FormInput
-                  label="Reset Password (Optional)"
-                  name="newPassword"
-                  type="password"
-                  placeholder="Leave blank to keep current password"
-                />
-                <div className="flex items-end pb-2">
-                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={values.isActive}
-                      onChange={(e) => setFieldValue('isActive', e.target.checked)}
-                    />
-                    Account Active (Allow Login)
-                  </label>
-                </div>
               </div>
               <div className="mt-4">
                 <FormTextarea
@@ -162,9 +154,82 @@ export default function EditStaffPage() {
               </div>
             </Card>
 
-            {/* Section 3: Assessor Field Dispatch Profile */}
+            {/* Section 3: Account Security & Password Reset */}
+            <Card
+              title="3. Account Security & Password Reset"
+              subtitle="Leave password fields blank to keep the current password, or set a new password below"
+              action={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#';
+                    let pwd = '';
+                    for (let i = 0; i < 10; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+                    setFieldValue('newPassword', pwd);
+                    setFieldValue('confirmPassword', pwd);
+                    setShowPwd(true);
+                    navigator.clipboard?.writeText(pwd);
+                    toast.success('Strong password generated & copied!');
+                  }}
+                >
+                  <Wand2 className="w-3.5 h-3.5" /> Generate Password
+                </Button>
+              }
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+                <div className="relative">
+                  <FormInput
+                    label="New Password"
+                    name="newPassword"
+                    type={showPwd ? 'text' : 'password'}
+                    placeholder="Enter new password (min 6 chars)"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd((v) => !v)}
+                    className="absolute right-2.5 top-[30px] p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    title={showPwd ? 'Hide password' : 'Show password'}
+                  >
+                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <FormInput
+                    label="Confirm New Password"
+                    name="confirmPassword"
+                    type={showPwd ? 'text' : 'password'}
+                    placeholder="Re-enter new password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd((v) => !v)}
+                    className="absolute right-2.5 top-[30px] p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    title={showPwd ? 'Hide password' : 'Show password'}
+                  >
+                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <div className="pt-6">
+                  <label className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer w-full">
+                    <input
+                      type="checkbox"
+                      checked={values.isActive}
+                      onChange={(e) => setFieldValue('isActive', e.target.checked)}
+                    />
+                    <KeyRound className="w-3.5 h-3.5 text-blue-600" />
+                    Account Active (Allow Login)
+                  </label>
+                </div>
+              </div>
+            </Card>
+
+            {/* Section 4: Assessor Field Dispatch Profile */}
             {values.role === 'ASSESSOR' && (
-              <Card title="3. Field Assessor Dispatch Profile" subtitle="District coverage, live availability, and base GPS coordinates">
+              <Card title="4. Field Assessor Dispatch Profile" subtitle="District coverage, live availability, and base GPS coordinates">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <FormSelect label="Base District" name="district">
                     {SRI_LANKA_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
