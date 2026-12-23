@@ -2,59 +2,69 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { policyApi } from '../../api';
+import { masterDataApi, policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect } from '../../components/forms/FormikFields';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { policySchema } from '../../validations/schemas';
-import { COVER_TYPES, POLICY_STATUSES, VEHICLE_TYPES } from '../../utils/constants';
+import { POLICY_STATUSES } from '../../utils/constants';
 
 export default function PolicyFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const [initial, setInitial] = useState(null);
-  const [loading, setLoading] = useState(isEdit);
+  const [vehicleTypes, setVehicleTypes] = useState([]);
+  const [coverTypes, setCoverTypes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isEdit) return;
-    policyApi
-      .getById(id)
-      .then((p) => {
-        setInitial({
-          policyNumber: p.policyNumber || '',
-          holderName: p.holderName || '',
-          holderNic: p.holderNic || '',
-          vehicleRegNo: p.vehicleRegNo || '',
-          vehicleType: p.vehicleType || 'CAR',
-          vehicleMake: p.vehicleMake || '',
-          vehicleModel: p.vehicleModel || '',
-          vehicleYear: p.vehicleYear || 2022,
-          coverType: p.coverType || 'COMPREHENSIVE',
-          coverAmount: p.coverAmount || 0,
-          excessAmount: p.excessAmount || 0,
-          startDate: p.startDate || '',
-          endDate: p.endDate || '',
-          status: p.status || 'ACTIVE',
-        });
+    const reqs = [
+      masterDataApi.getVehicleTypes(true),
+      masterDataApi.getCoverTypes(true),
+    ];
+    if (isEdit) reqs.push(policyApi.getById(id));
+
+    Promise.all(reqs)
+      .then(([vTypes, cTypes, p]) => {
+        setVehicleTypes(vTypes || []);
+        setCoverTypes(cTypes || []);
+        if (p) {
+          setInitial({
+            policyNumber: p.policyNumber || '',
+            holderName: p.holderName || '',
+            holderNic: p.holderNic || '',
+            vehicleRegNo: p.vehicleRegNo || '',
+            vehicleType: p.vehicleType || vTypes?.[0]?.code || '',
+            vehicleMake: p.vehicleMake || '',
+            vehicleModel: p.vehicleModel || '',
+            vehicleYear: p.vehicleYear || 2022,
+            coverType: p.coverType || cTypes?.[0]?.code || '',
+            coverAmount: p.coverAmount || 0,
+            excessAmount: p.excessAmount || 0,
+            startDate: p.startDate || '',
+            endDate: p.endDate || '',
+            status: p.status || 'ACTIVE',
+          });
+        }
       })
       .catch((err) => toast.error(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [id, isEdit]);
 
-  if (loading) return <Spinner text="Loading policy..." />;
+  if (loading) return <Spinner text="Loading policy form..." />;
 
   const defaultValues = initial || {
     policyNumber: `POL-2026-${Math.floor(100000 + Math.random() * 900000)}`,
     holderName: '',
     holderNic: '',
     vehicleRegNo: '',
-    vehicleType: 'CAR',
+    vehicleType: vehicleTypes[0]?.code || '',
     vehicleMake: '',
     vehicleModel: '',
     vehicleYear: 2022,
-    coverType: 'COMPREHENSIVE',
+    coverType: coverTypes[0]?.code || '',
     coverAmount: 5000000,
     excessAmount: 25000,
     startDate: new Date().toISOString().slice(0, 10),
@@ -109,7 +119,7 @@ export default function PolicyFormPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <FormInput label="Vehicle Reg No" name="vehicleRegNo" placeholder="WP CAB-1234" />
                   <FormSelect label="Vehicle Type" name="vehicleType">
-                    {VEHICLE_TYPES.map((v) => <option key={v} value={v}>{v}</option>)}
+                    {vehicleTypes.map((v) => <option key={v.id} value={v.code}>{v.name}</option>)}
                   </FormSelect>
                   <FormInput label="Make" name="vehicleMake" placeholder="Toyota" />
                   <FormInput label="Model" name="vehicleModel" placeholder="Axio" />
@@ -117,7 +127,7 @@ export default function PolicyFormPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <FormInput label="Year" name="vehicleYear" type="number" />
                   <FormSelect label="Cover Type" name="coverType">
-                    {COVER_TYPES.map((c) => <option key={c} value={c}>{c.replaceAll('_', ' ')}</option>)}
+                    {coverTypes.map((c) => <option key={c.id} value={c.code}>{c.name}</option>)}
                   </FormSelect>
                   <FormInput label="Cover Amount (Rs.)" name="coverAmount" type="number" />
                   <FormInput label="Excess (Rs.)" name="excessAmount" type="number" />

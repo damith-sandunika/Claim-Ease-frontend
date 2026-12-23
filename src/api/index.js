@@ -88,8 +88,24 @@ export const reportApi = {
   exportCsv: (params) => api.get('/reports/export', { params, responseType: 'blob' }).then((r) => r.data),
 };
 
+export const masterDataApi = {
+  getVehicleTypes: (activeOnly = false) =>
+    api.get('/master-data/vehicle-types', { params: { activeOnly } }).then((r) => r.data.data),
+  getVehicleTypeById: (id) => api.get(`/master-data/vehicle-types/${id}`).then((r) => r.data.data),
+  createVehicleType: (payload) => api.post('/master-data/vehicle-types', payload).then((r) => r.data.data),
+  updateVehicleType: (id, payload) => api.put(`/master-data/vehicle-types/${id}`, payload).then((r) => r.data.data),
+  getCoverTypes: (activeOnly = false) =>
+    api.get('/master-data/cover-types', { params: { activeOnly } }).then((r) => r.data.data),
+  getCoverTypeById: (id) => api.get(`/master-data/cover-types/${id}`).then((r) => r.data.data),
+  createCoverType: (payload) => api.post('/master-data/cover-types', payload).then((r) => r.data.data),
+  updateCoverType: (id, payload) => api.put(`/master-data/cover-types/${id}`, payload).then((r) => r.data.data),
+};
+
 export const adminApi = {
   listUsers: (role) => api.get('/admin/users', { params: role ? { role } : {} }).then((r) => r.data.data),
+  listStaff: (role) => api.get('/admin/users/staff', { params: role ? { role } : {} }).then((r) => r.data.data),
+  listPolicyholders: () => api.get('/admin/users/policyholders').then((r) => r.data.data),
+  getPolicyholderDetail: (id) => api.get(`/admin/users/policyholders/${id}`).then((r) => r.data.data),
   createUser: (payload) => api.post('/admin/users', payload).then((r) => r.data.data),
   updateUserStatus: (id, active) => api.patch(`/admin/users/${id}/status`, { active }).then((r) => r.data.data),
   getAuditLogs: () => api.get('/audit-logs').then((r) => r.data.data),

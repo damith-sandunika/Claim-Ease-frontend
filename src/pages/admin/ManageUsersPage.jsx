@@ -7,19 +7,29 @@ import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, DataTable, Spinner } from '../../components/common/UI';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
 
+const STAFF_FILTERS = [
+  { code: '', label: 'All Staff' },
+  { code: 'ADMIN', label: 'Admins' },
+  { code: 'CLAIMS_MANAGER', label: 'Claims Managers' },
+  { code: 'CLAIMS_OFFICER', label: 'Claims Officers' },
+  { code: 'ASSESSOR', label: 'Assessors' },
+];
+
 export default function ManageUsersPage() {
-  const [users, setUsers] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [roleFilter, setRoleFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
-      setUsers(await adminApi.listUsers());
+      setStaff(await adminApi.listStaff(roleFilter || undefined));
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [roleFilter]);
 
   useEffect(() => {
     load();
@@ -28,20 +38,18 @@ export default function ManageUsersPage() {
   const toggleStatus = async (u) => {
     try {
       await adminApi.updateUserStatus(u.id, !u.isActive);
-      toast.success(`Account ${u.isActive ? 'deactivated' : 'activated'}`);
+      toast.success(`Staff account ${u.isActive ? 'deactivated' : 'activated'}`);
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
   };
 
-  if (loading) return <Spinner text="Loading users..." />;
-
   return (
     <div className="space-y-5">
       <PageTitleBanner
-        title="Users & Staff Management"
-        subtitle="Create Assessors, Claims Officers, Claims Managers, and Admins"
+        title="Staff Management"
+        subtitle="Internal team accounts only: Admins, Claims Managers, Claims Officers, and Assessors"
         actions={
           <Link to="/admin/users/new">
             <Button size="sm">
@@ -51,48 +59,73 @@ export default function ManageUsersPage() {
         }
       />
 
-      <Card title={`All System Users (${users.length})`} noPadding>
-        <div className="md:hidden divide-y divide-slate-100">
-          {users.map((u) => (
-            <div key={u.id} className="p-4 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900 truncate">{u.fullName}</p>
-                <p className="text-xs text-slate-500 truncate">{u.email}</p>
-                <div className="flex gap-1.5 mt-1.5">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700">{u.role}</span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                    {u.isActive ? 'ACTIVE' : 'DISABLED'}
-                  </span>
-                </div>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => toggleStatus(u)}>
-                {u.isActive ? 'Disable' : 'Enable'}
-              </Button>
-            </div>
+      <Card>
+        <div className="flex flex-wrap gap-2">
+          {STAFF_FILTERS.map((f) => (
+            <button
+              key={f.code || 'ALL'}
+              type="button"
+              onClick={() => setRoleFilter(f.code)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                roleFilter === f.code
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {f.label}
+            </button>
           ))}
         </div>
-        <div className="hidden md:block">
-          <DataTable headers={['Name', 'Email', 'Phone', 'Role', 'Status', { label: 'Action', align: 'right' }]}>
-            {users.map((u) => (
-              <tr key={u.id} className="hover:bg-blue-50/30 transition-colors">
-                <td className="px-5 py-3.5 text-sm font-bold text-slate-900">{u.fullName}</td>
-                <td className="px-5 py-3.5 text-sm text-slate-600">{u.email}</td>
-                <td className="px-5 py-3.5 text-sm text-slate-600">{u.phone}</td>
-                <td className="px-5 py-3.5"><span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700">{u.role}</span></td>
-                <td className="px-5 py-3.5">
-                  <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                    {u.isActive ? 'ACTIVE' : 'DISABLED'}
-                  </span>
-                </td>
-                <td className="px-5 py-3.5 text-right">
+      </Card>
+
+      <Card title={`Internal Staff (${staff.length})`} noPadding>
+        {loading ? (
+          <Spinner text="Loading staff..." />
+        ) : (
+          <>
+            <div className="md:hidden divide-y divide-slate-100">
+              {staff.map((u) => (
+                <div key={u.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 truncate">{u.fullName}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                    <div className="flex gap-1.5 mt-1.5">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700">{u.role}</span>
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                        {u.isActive ? 'ACTIVE' : 'DISABLED'}
+                      </span>
+                    </div>
+                  </div>
                   <Button variant="secondary" size="sm" onClick={() => toggleStatus(u)}>
-                    {u.isActive ? 'Deactivate' : 'Activate'}
+                    {u.isActive ? 'Disable' : 'Enable'}
                   </Button>
-                </td>
-              </tr>
-            ))}
-          </DataTable>
-        </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block">
+              <DataTable headers={['Staff Member', 'Email', 'Phone', 'Role', 'Status', { label: 'Action', align: 'right' }]}>
+                {staff.map((u) => (
+                  <tr key={u.id} className="hover:bg-blue-50/30 transition-colors">
+                    <td className="px-5 py-3.5 text-sm font-bold text-slate-900">{u.fullName}</td>
+                    <td className="px-5 py-3.5 text-sm text-slate-600">{u.email}</td>
+                    <td className="px-5 py-3.5 text-sm text-slate-600">{u.phone}</td>
+                    <td className="px-5 py-3.5"><span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700">{u.role}</span></td>
+                    <td className="px-5 py-3.5">
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                        {u.isActive ? 'ACTIVE' : 'DISABLED'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <Button variant="secondary" size="sm" onClick={() => toggleStatus(u)}>
+                        {u.isActive ? 'Deactivate' : 'Activate'}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </DataTable>
+            </div>
+          </>
+        )}
       </Card>
     </div>
   );

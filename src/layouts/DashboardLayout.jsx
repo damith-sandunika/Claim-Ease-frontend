@@ -13,7 +13,10 @@ import {
   Link2,
   Mail,
   MessageSquare,
+  Shield,
   Sliders,
+  Tag,
+  UserCheck,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -49,8 +52,11 @@ const NAV_BY_ROLE = {
   ],
   ADMIN: [
     { to: '/system-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/admin/users', label: 'Users & Staff', icon: Users },
+    { to: '/admin/users', label: 'Staff Management', icon: Users },
+    { to: '/admin/policyholders', label: 'Policyholders', icon: UserCheck },
     { to: '/admin/policies', label: 'Policies', icon: Car },
+    { to: '/admin/vehicle-types', label: 'Vehicle Types', icon: Tag },
+    { to: '/admin/cover-types', label: 'Cover Types', icon: Shield },
     { to: '/admin/garages', label: 'Approved Garages', icon: Wrench },
     { to: '/admin/approval-rules', label: 'Approval Rules', icon: Sliders },
     { to: '/admin/notification-templates', label: 'SMS & Email Templates', icon: MessageSquare },

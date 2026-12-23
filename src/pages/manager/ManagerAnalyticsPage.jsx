@@ -2,20 +2,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AlertTriangle, Clock, Download, FileCheck2, Wallet } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { reportApi } from '../../api';
+import { masterDataApi, reportApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Spinner, StatCard } from '../../components/common/UI';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { SRI_LANKA_DISTRICTS } from '../../utils/sriLankaDistricts';
-import { VEHICLE_TYPES } from '../../utils/constants';
 import { formatRs } from '../../utils/formatCurrency';
 
 const PIE_COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6'];
 
 export default function ManagerAnalyticsPage() {
   const [summary, setSummary] = useState(null);
+  const [vehicleTypes, setVehicleTypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ fromDate: '', toDate: '', district: '', vehicleType: '' });
+
+  useEffect(() => {
+    masterDataApi.getVehicleTypes(false).then(setVehicleTypes).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -89,7 +93,7 @@ export default function ManagerAnalyticsPage() {
             className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
           >
             <option value="">All Vehicle Types</option>
-            {VEHICLE_TYPES.map((v) => <option key={v} value={v}>{v}</option>)}
+            {vehicleTypes.map((v) => <option key={v.id} value={v.code}>{v.name}</option>)}
           </select>
         </div>
       </Card>

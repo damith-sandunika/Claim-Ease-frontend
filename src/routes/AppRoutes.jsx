@@ -32,6 +32,11 @@ import ClaimVoucherPage from '../pages/claims/ClaimVoucherPage';
 
 import ManageUsersPage from '../pages/admin/ManageUsersPage';
 import CreateStaffPage from '../pages/admin/CreateStaffPage';
+import ManagePolicyholdersPage from '../pages/admin/ManagePolicyholdersPage';
+import CreatePolicyholderPage from '../pages/admin/CreatePolicyholderPage';
+import PolicyholderDetailPage from '../pages/admin/PolicyholderDetailPage';
+import MasterTypesPage from '../pages/admin/MasterTypesPage';
+import MasterTypeFormPage from '../pages/admin/MasterTypeFormPage';
 import ManagePoliciesPage from '../pages/admin/ManagePoliciesPage';
 import PolicyFormPage from '../pages/admin/PolicyFormPage';
 import ManageGaragesPage from '../pages/admin/ManageGaragesPage';
@@ -103,6 +108,15 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMIN]} />}>
             <Route path="/admin/users" element={<ManageUsersPage />} />
             <Route path="/admin/users/new" element={<CreateStaffPage />} />
+            <Route path="/admin/policyholders" element={<ManagePolicyholdersPage />} />
+            <Route path="/admin/policyholders/new" element={<CreatePolicyholderPage />} />
+            <Route path="/admin/policyholders/:id" element={<PolicyholderDetailPage />} />
+            <Route path="/admin/vehicle-types" element={<MasterTypesPage kind="vehicle" />} />
+            <Route path="/admin/vehicle-types/new" element={<MasterTypeFormPage kind="vehicle" />} />
+            <Route path="/admin/vehicle-types/:id/edit" element={<MasterTypeFormPage kind="vehicle" />} />
+            <Route path="/admin/cover-types" element={<MasterTypesPage kind="cover" />} />
+            <Route path="/admin/cover-types/new" element={<MasterTypeFormPage kind="cover" />} />
+            <Route path="/admin/cover-types/:id/edit" element={<MasterTypeFormPage kind="cover" />} />
             <Route path="/admin/policies" element={<ManagePoliciesPage />} />
             <Route path="/admin/policies/new" element={<PolicyFormPage />} />
             <Route path="/admin/policies/:id/edit" element={<PolicyFormPage />} />
