@@ -18,6 +18,7 @@ import AssessorCasesPage from '../pages/assessor/AssessorCasesPage';
 import AssessorCaseDetailPage from '../pages/assessor/AssessorCaseDetailPage';
 import AssessorProfilePage from '../pages/assessor/AssessorProfilePage';
 
+import GarageDashboardPage from '../pages/garage/GarageDashboardPage';
 import GarageRequestsPage from '../pages/garage/GarageRequestsPage';
 import SubmitEstimatePage from '../pages/garage/SubmitEstimatePage';
 import SubmitFinalBillPage from '../pages/garage/SubmitFinalBillPage';
@@ -95,7 +96,10 @@ export default function AppRoutes() {
 
           {/* Garage */}
           <Route element={<RoleRoute allowedRoles={[ROLES.GARAGE]} />}>
-            <Route path="/garage/requests" element={<GarageRequestsPage />} />
+            <Route path="/garage/dashboard" element={<GarageDashboardPage />} />
+            <Route path="/garage/pending" element={<GarageRequestsPage mode="pending" />} />
+            <Route path="/garage/awarded" element={<GarageRequestsPage mode="awarded" />} />
+            <Route path="/garage/requests" element={<GarageRequestsPage mode="all" />} />
             <Route path="/garage/claims/:id/estimate" element={<SubmitEstimatePage />} />
             <Route path="/garage/claims/:id/final-bill" element={<SubmitFinalBillPage />} />
           </Route>

@@ -7,6 +7,7 @@ import { claimApi, estimateApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card } from '../../components/common/UI';
 import { FormInput, FormTextarea } from '../../components/forms/FormikFields';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { finalBillSchema } from '../../validations/schemas';
 
 export default function SubmitFinalBillPage() {
@@ -15,8 +16,13 @@ export default function SubmitFinalBillPage() {
   const [uploading, setUploading] = useState(false);
 
   return (
-    <div className="w-full">
-      <Card title="Submit Final Repair Bill" subtitle="Upload the final garage invoice and submit the settlement amount">
+    <div className="space-y-5 w-full">
+      <PageTitleBanner
+        title="Submit Final Repair Bill"
+        subtitle="Upload the signed final garage invoice and submit the settlement amount (Rs.)"
+        backHref="/garage/awarded"
+      />
+      <Card>
         <Formik
           initialValues={{ finalAmount: '', invoiceUrl: '', varianceNotes: '' }}
           validationSchema={finalBillSchema}
@@ -40,15 +46,16 @@ export default function SubmitFinalBillPage() {
             <Form className="space-y-4">
               <FormInput label="Final Bill Amount (Rs.)" name="finalAmount" type="number" placeholder="145000" />
               <div className="space-y-2">
-                <FormInput label="Final Invoice Document URL" name="invoiceUrl" placeholder="Upload below or paste Cloudinary URL" />
+                <FormInput label="Final Invoice Document" name="invoiceUrl" placeholder="Upload signed invoice PDF/image below" />
                 <label className="inline-flex">
                   <Button
+                    type="button"
                     variant="secondary"
                     size="sm"
                     loading={uploading}
                     onClick={() => document.getElementById('invoice-upload')?.click()}
                   >
-                    <Upload className="h-3.5 w-3.5" /> Upload Invoice to Cloudinary
+                    <Upload className="h-3.5 w-3.5" /> Upload Final Invoice
                   </Button>
                   <input
                     id="invoice-upload"

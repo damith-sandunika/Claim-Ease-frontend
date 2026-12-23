@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FieldArray, Form, Formik } from 'formik';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { estimateApi } from '../../api';
+import { claimApi, estimateApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card } from '../../components/common/UI';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
+import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { submitEstimateSchema } from '../../validations/schemas';
 import { LINE_ITEM_CATEGORIES } from '../../utils/constants';
 import { formatRs } from '../../utils/formatCurrency';
@@ -13,10 +15,16 @@ import { formatRs } from '../../utils/formatCurrency';
 export default function SubmitEstimatePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [uploading, setUploading] = useState(false);
 
   return (
-    <div className="w-full">
-      <Card title="Submit Itemized Repair Estimate" subtitle="Standardized breakdown for side-by-side officer comparison">
+    <div className="space-y-5 w-full">
+      <PageTitleBanner
+        title="Submit Itemized Repair Estimate"
+        subtitle="Provide a standardized parts, labour, and paint breakdown in Rs."
+        backHref="/garage/requests"
+      />
+      <Card>
         <Formik
           initialValues={{
             estimatedDays: 5,
@@ -49,16 +57,53 @@ export default function SubmitEstimatePage() {
             }
           }}
         >
-          {({ values, isSubmitting }) => {
+          {({ values, setFieldValue, isSubmitting }) => {
             const grandTotal = values.lineItems.reduce(
               (sum, li) => sum + (Number(li.quantity) || 0) * (Number(li.unitPrice) || 0),
               0
             );
             return (
               <Form className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                   <FormInput label="Estimated Repair Duration (Days)" name="estimatedDays" type="number" />
-                  <FormInput label="Supporting Quote PDF/Image URL (Optional)" name="attachmentUrl" placeholder="https://res.cloudinary.com/..." />
+                  <div className="space-y-1.5">
+                    <FormInput label="Supporting Quotation File (Optional)" name="attachmentUrl" placeholder="Upload quotation PDF/image below" />
+                    <label className="inline-flex">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        loading={uploading}
+                        onClick={() => document.getElementById('quote-upload')?.click()}
+                      >
+                        <Upload className="h-3.5 w-3.5" /> Upload Quotation File
+                      </Button>
+                      <input
+                        id="quote-upload"
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          if (file.size > 10 * 1024 * 1024) {
+                            toast.error('File exceeds 10 MB limit');
+                            return;
+                          }
+                          setUploading(true);
+                          try {
+                            const doc = await claimApi.uploadDocument(id, file, 'ESTIMATE_DOC');
+                            setFieldValue('attachmentUrl', doc.fileUrl);
+                            toast.success('Quotation file uploaded!');
+                          } catch (err) {
+                            toast.error(getErrorMessage(err));
+                          } finally {
+                            setUploading(false);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <FieldArray name="lineItems">

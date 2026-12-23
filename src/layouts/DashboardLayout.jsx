@@ -41,7 +41,10 @@ const NAV_BY_ROLE = {
     { to: '/assessor/profile', label: 'My Profile', icon: UserCheck },
   ],
   GARAGE: [
-    { to: '/garage/requests', label: 'Estimate Requests', icon: Wrench },
+    { to: '/garage/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/garage/pending', label: 'Pending Quotes', icon: Clock },
+    { to: '/garage/awarded', label: 'Awarded Jobs', icon: CheckCircle2 },
+    { to: '/garage/requests', label: 'All Requests', icon: Wrench },
   ],
   CLAIMS_OFFICER: [
     { to: '/system-dashboard', label: 'Dashboard', icon: LayoutDashboard },
