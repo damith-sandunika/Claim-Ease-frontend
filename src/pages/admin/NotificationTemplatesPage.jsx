@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Clock, Edit3, Mail, MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
@@ -8,9 +8,8 @@ import { Button, Spinner } from '../../components/common/UI';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { formatDateTime } from '../../utils/formatDate';
 
-export default function NotificationTemplatesPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeChannel = searchParams.get('tab') === 'email' ? 'email' : 'sms';
+export default function NotificationTemplatesPage({ channel = 'sms' }) {
+  const activeChannel = channel === 'email' ? 'email' : 'sms';
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,66 +21,22 @@ export default function NotificationTemplatesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <Spinner text="Loading notification templates..." />;
+  if (loading) return <Spinner text={`Loading ${activeChannel === 'sms' ? 'SMS' : 'Email'} templates...`} />;
 
-  const smsActiveCount = templates.filter((t) => t.smsEnabled).length;
-  const emailActiveCount = templates.filter((t) => t.emailEnabled).length;
+  const activeCount = templates.filter((t) => (activeChannel === 'sms' ? t.smsEnabled : t.emailEnabled)).length;
 
   return (
     <div className="space-y-5 w-full">
       <PageTitleBanner
-        title={activeChannel === 'sms' ? 'SMSGo Notification Templates' : 'Email Notification Templates'}
+        title={activeChannel === 'sms' ? 'SMS Templates (SMSGo)' : 'Email Templates (SMTP)'}
         subtitle={
           activeChannel === 'sms'
-            ? 'Manage short GSM SMS alerts dispatched via SMSGo across the claim lifecycle'
-            : 'Manage Email subjects and bodies dispatched via SMTP across the claim lifecycle'
+            ? `Manage short GSM SMS alerts dispatched via SMSGo (${activeCount}/${templates.length} active)`
+            : `Manage Email subjects and bodies dispatched via SMTP (${activeCount}/${templates.length} active)`
         }
+        hideBack
       />
 
-      {/* Channel Switcher Tabs */}
-      <div className="flex flex-wrap gap-2.5 border-b border-slate-200 pb-3">
-        <button
-          type="button"
-          onClick={() => setSearchParams({ tab: 'sms' })}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-            activeChannel === 'sms'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <MessageSquare className="w-4 h-4" />
-          SMS Templates (SMSGo)
-          <span
-            className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
-              activeChannel === 'sms' ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700'
-            }`}
-          >
-            {smsActiveCount}/{templates.length} ON
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSearchParams({ tab: 'email' })}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-            activeChannel === 'email'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Mail className="w-4 h-4" />
-          Email Templates (SMTP)
-          <span
-            className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
-              activeChannel === 'email' ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-700'
-            }`}
-          >
-            {emailActiveCount}/{templates.length} ON
-          </span>
-        </button>
-      </div>
-
-      {/* Card Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {templates.map((t) => {
           const enabled = activeChannel === 'sms' ? t.smsEnabled : t.emailEnabled;
@@ -116,16 +71,12 @@ export default function NotificationTemplatesPage() {
                   </span>
                 </div>
 
-                {t.description && (
-                  <p className="text-xs text-slate-500 leading-relaxed">{t.description}</p>
-                )}
+                {t.description && <p className="text-xs text-slate-500 leading-relaxed">{t.description}</p>}
 
                 {activeChannel === 'sms' ? (
                   <div className="p-3 rounded-md bg-emerald-50/50 border border-emerald-200/70 text-xs text-slate-700 space-y-1.5">
                     <p className="whitespace-pre-line leading-relaxed line-clamp-4">{t.smsBody}</p>
-                    <p className="text-[10px] font-bold text-emerald-700 text-right">
-                      {(t.smsBody || '').length} chars
-                    </p>
+                    <p className="text-[10px] font-bold text-emerald-700 text-right">{(t.smsBody || '').length} chars</p>
                   </div>
                 ) : (
                   <div className="p-3 rounded-md bg-blue-50/50 border border-blue-200/70 text-xs text-slate-700 space-y-1.5">

@@ -143,9 +143,15 @@ export default function AppRoutes() {
             <Route path="/admin/document-layouts/payment-advice" element={<EditDocumentLayoutPage layoutCode="PAYMENT_ADVICE" />} />
             <Route path="/admin/document-layouts/audit-dossier" element={<EditDocumentLayoutPage layoutCode="AUDIT_DOSSIER" />} />
             <Route path="/admin/document-layouts/:code/edit" element={<EditDocumentLayoutPage />} />
-            <Route path="/admin/notification-templates" element={<NotificationTemplatesPage />} />
+            <Route path="/admin/notification-templates" element={<Navigate to="/admin/notifications/sms-templates" replace />} />
+            <Route path="/admin/notifications/sms-templates" element={<NotificationTemplatesPage channel="sms" />} />
+            <Route path="/admin/notifications/email-templates" element={<NotificationTemplatesPage channel="email" />} />
             <Route path="/admin/notification-templates/:id/edit" element={<EditNotificationTemplatePage />} />
-            <Route path="/admin/settings" element={<SystemSettingsPage />} />
+            <Route path="/admin/settings" element={<Navigate to="/admin/settings/general" replace />} />
+            <Route path="/admin/settings/general" element={<SystemSettingsPage category="GENERAL" />} />
+            <Route path="/admin/settings/claims-rules" element={<SystemSettingsPage category="CLAIMS" />} />
+            <Route path="/admin/settings/smsgo" element={<SystemSettingsPage category="SMSGO" />} />
+            <Route path="/admin/settings/email" element={<SystemSettingsPage category="EMAIL" />} />
           </Route>
         </Route>
       </Route>

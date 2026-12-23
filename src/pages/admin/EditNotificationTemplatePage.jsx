@@ -32,7 +32,7 @@ export default function EditNotificationTemplatePage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const channel = searchParams.get('channel') === 'email' ? 'email' : 'sms';
-  const backUrl = `/admin/notification-templates?tab=${channel}`;
+  const backUrl = channel === 'email' ? '/admin/notifications/email-templates' : '/admin/notifications/sms-templates';
   const navigate = useNavigate();
 
   const [template, setTemplate] = useState(null);

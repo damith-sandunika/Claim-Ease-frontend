@@ -54,13 +54,22 @@ const NAV_BY_ROLE = {
   ],
   ADMIN: [
     { to: '/system-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/admin/users', label: 'Staff Management', icon: Users },
-    { to: '/admin/policyholders', label: 'Policyholders', icon: UserCheck },
     { to: '/admin/policies', label: 'Policies', icon: Car },
-    { to: '/admin/vehicle-types', label: 'Vehicle Types', icon: Tag },
-    { to: '/admin/cover-types', label: 'Cover Types', icon: Shield },
+    { to: '/admin/policyholders', label: 'Policyholders', icon: UserCheck },
+    { to: '/officer/queue', label: 'All Claims', icon: FileCheck2 },
+    { to: '/manager/approvals', label: 'Pending Approvals', icon: CheckSquare },
     { to: '/admin/garages', label: 'Approved Garages', icon: Wrench },
-    { to: '/admin/approval-rules', label: 'Approval Rules', icon: Sliders },
+    { to: '/manager/analytics', label: 'Analytics & Reports', icon: BarChart3 },
+    { to: '/admin/users', label: 'Staff Management', icon: Users },
+    {
+      label: 'System Types',
+      icon: Tag,
+      children: [
+        { to: '/admin/vehicle-types', label: 'Vehicle Types' },
+        { to: '/admin/cover-types', label: 'Cover Types' },
+        { to: '/admin/approval-rules', label: 'Approval Rules' },
+      ],
+    },
     {
       label: 'Document Layouts',
       icon: FileText,
@@ -75,13 +84,26 @@ const NAV_BY_ROLE = {
         { to: '/admin/document-layouts/audit-dossier', label: 'Audit Dossier' },
       ],
     },
-    { to: '/admin/notification-templates', label: 'SMS & Email Templates', icon: MessageSquare },
-    { to: '/admin/notification-logs', label: 'Notification Logs', icon: Mail },
-    { to: '/officer/queue', label: 'All Claims', icon: FileCheck2 },
-    { to: '/manager/approvals', label: 'Pending Approvals', icon: CheckSquare },
-    { to: '/manager/analytics', label: 'Analytics & Reports', icon: BarChart3 },
-    { to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
-    { to: '/admin/settings', label: 'System Settings', icon: Settings },
+    {
+      label: 'Notifications',
+      icon: MessageSquare,
+      children: [
+        { to: '/admin/notifications/sms-templates', label: 'SMS Templates' },
+        { to: '/admin/notifications/email-templates', label: 'Email Templates' },
+        { to: '/admin/notification-logs', label: 'Notification Logs' },
+      ],
+    },
+    {
+      label: 'System Settings',
+      icon: Settings,
+      children: [
+        { to: '/admin/settings/general', label: 'General & Branding' },
+        { to: '/admin/settings/claims-rules', label: 'Claims & Fraud Rules' },
+        { to: '/admin/settings/smsgo', label: 'SMSGo Gateway' },
+        { to: '/admin/settings/email', label: 'Email (SMTP)' },
+        { to: '/admin/audit-logs', label: 'Audit Logs' },
+      ],
+    },
   ],
 };
 
