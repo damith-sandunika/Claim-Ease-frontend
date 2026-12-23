@@ -28,7 +28,7 @@ export function FormInput({ label, helper, ...props }) {
   );
 }
 
-export function FormSelect({ label, children, ...props }) {
+export function FormSelect({ label, helper, children, ...props }) {
   const [field, meta] = useField(props);
   const hasError = meta.touched && meta.error;
   return (
@@ -49,12 +49,13 @@ export function FormSelect({ label, children, ...props }) {
       >
         {children}
       </select>
+      {helper && !hasError && <p className="text-[11px] font-medium text-slate-500">{helper}</p>}
       {hasError && <p className="text-xs font-bold text-rose-600">{meta.error}</p>}
     </div>
   );
 }
 
-export function FormTextarea({ label, rows = 3, ...props }) {
+export function FormTextarea({ label, helper, rows = 3, ...props }) {
   const [field, meta] = useField(props);
   const hasError = meta.touched && meta.error;
   return (
@@ -74,6 +75,7 @@ export function FormTextarea({ label, rows = 3, ...props }) {
             : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500/15 bg-white/80 hover:bg-white focus:bg-white'
         }`}
       />
+      {helper && !hasError && <p className="text-[11px] font-medium text-slate-500">{helper}</p>}
       {hasError && <p className="text-xs font-bold text-rose-600">{meta.error}</p>}
     </div>
   );

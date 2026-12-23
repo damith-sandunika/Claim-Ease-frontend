@@ -232,26 +232,72 @@ export default function PolicyFormPage() {
                 </Card>
 
                 {/* Section 3: Coverage, Premium & Validity */}
-                <Card title="3. Coverage, Premium & Validity Period" subtitle="Sum insured (Rs.), excess, annual premium, NCB %, and endorsements">
+                <Card
+                  title="3. Coverage, Premium & Validity Period"
+                  subtitle="Define insurance cover type, vehicle value, customer excess, yearly premium, and active dates"
+                >
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <FormSelect label="Cover Type" name="coverType">
+                    <FormSelect
+                      label="Cover Type"
+                      name="coverType"
+                      helper="Full insurance (Comprehensive) or Third-Party only"
+                    >
                       {coverTypes.map((c) => <option key={c.id} value={c.code}>{c.name}</option>)}
                     </FormSelect>
-                    <FormInput label="Sum Insured / Cover Limit (Rs.)" name="coverAmount" type="number" />
-                    <FormInput label="Policy Excess / Deductible (Rs.)" name="excessAmount" type="number" />
-                    <FormInput label="Annual Premium (Rs.)" name="annualPremium" type="number" placeholder="95000" />
-                    <FormInput label="No Claim Bonus — NCB (%)" name="noClaimBonusPercent" type="number" placeholder="20" />
-                    <FormInput label="Valid From (Start Date)" name="startDate" type="date" />
-                    <FormInput label="Valid To (Expiry Date)" name="endDate" type="date" />
-                    <FormSelect label="Policy Status" name="status">
+                    <FormInput
+                      label="Vehicle Insured Value (Rs.)"
+                      name="coverAmount"
+                      type="number"
+                      placeholder="5000000"
+                      helper="Market value — max payout on total loss or theft"
+                    />
+                    <FormInput
+                      label="Customer Excess / Deductible (Rs.)"
+                      name="excessAmount"
+                      type="number"
+                      placeholder="25000"
+                      helper="Amount the customer pays out-of-pocket per claim"
+                    />
+                    <FormInput
+                      label="Annual Premium (Rs.)"
+                      name="annualPremium"
+                      type="number"
+                      placeholder="95000"
+                      helper="Total yearly insurance fee paid by the customer"
+                    />
+                    <FormInput
+                      label="No Claim Bonus — NCB (%)"
+                      name="noClaimBonusPercent"
+                      type="number"
+                      placeholder="0"
+                      helper="Renewal discount % for claim-free years (0% if new)"
+                    />
+                    <FormInput
+                      label="Valid From (Start Date)"
+                      name="startDate"
+                      type="date"
+                      helper="Date this policy coverage begins"
+                    />
+                    <FormInput
+                      label="Valid To (Expiry Date)"
+                      name="endDate"
+                      type="date"
+                      helper="Date this policy expires (usually 1 year later)"
+                    />
+                    <FormSelect
+                      label="Policy Status"
+                      name="status"
+                      helper="Only ACTIVE policies can submit new claims"
+                    >
                       {POLICY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </FormSelect>
                     <div className="sm:col-span-2 lg:col-span-4">
                       <FormTextarea
-                        label="Special Conditions / Endorsements (Optional)"
+                        label="Extra Covers / Special Conditions (Optional)"
                         name="specialConditions"
                         rows={2}
                         placeholder="e.g., Includes Windscreen Cover (Rs. 150,000), Natural Disaster / Flood Cover, SRCC & Terrorism..."
+                        helper="List any optional add-on covers or special policy terms included with this policy"
                       />
                     </div>
                   </div>
