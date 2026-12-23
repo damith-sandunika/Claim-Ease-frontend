@@ -14,8 +14,10 @@ import LinkPolicyPage from '../pages/policyholder/LinkPolicyPage';
 import ReportAccidentPage from '../pages/policyholder/ReportAccidentPage';
 import ClaimTrackingPage from '../pages/policyholder/ClaimTrackingPage';
 
+import AssessorDashboardPage from '../pages/assessor/AssessorDashboardPage';
 import AssessorCasesPage from '../pages/assessor/AssessorCasesPage';
 import AssessorCaseDetailPage from '../pages/assessor/AssessorCaseDetailPage';
+import AssessorProfilePage from '../pages/assessor/AssessorProfilePage';
 
 import GarageRequestsPage from '../pages/garage/GarageRequestsPage';
 import SubmitEstimatePage from '../pages/garage/SubmitEstimatePage';
@@ -83,8 +85,12 @@ export default function AppRoutes() {
 
           {/* Assessor */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ASSESSOR]} />}>
-            <Route path="/assessor/cases" element={<AssessorCasesPage />} />
+            <Route path="/assessor/dashboard" element={<AssessorDashboardPage />} />
+            <Route path="/assessor/pending" element={<AssessorCasesPage mode="pending" />} />
+            <Route path="/assessor/completed" element={<AssessorCasesPage mode="completed" />} />
+            <Route path="/assessor/cases" element={<AssessorCasesPage mode="all" />} />
             <Route path="/assessor/cases/:id" element={<AssessorCaseDetailPage />} />
+            <Route path="/assessor/profile" element={<AssessorProfilePage />} />
           </Route>
 
           {/* Garage */}

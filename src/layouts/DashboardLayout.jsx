@@ -4,8 +4,10 @@ import {
   AlertTriangle,
   BarChart3,
   Car,
+  CheckCircle2,
   CheckSquare,
   ClipboardList,
+  Clock,
   FileCheck2,
   FilePlus2,
   FileText,
@@ -33,7 +35,11 @@ const NAV_BY_ROLE = {
     { to: '/policies/link', label: 'Link Policy', icon: Link2 },
   ],
   ASSESSOR: [
-    { to: '/assessor/cases', label: 'Assigned Cases', icon: ClipboardList },
+    { to: '/assessor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/assessor/pending', label: 'Pending Inspections', icon: Clock },
+    { to: '/assessor/completed', label: 'Completed Reports', icon: CheckCircle2 },
+    { to: '/assessor/cases', label: 'All Assigned Cases', icon: ClipboardList },
+    { to: '/assessor/profile', label: 'My Profile', icon: UserCheck },
   ],
   GARAGE: [
     { to: '/garage/requests', label: 'Estimate Requests', icon: Wrench },

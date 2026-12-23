@@ -9,7 +9,7 @@ export const ROLES = {
 
 export const ROLE_HOME = {
   POLICYHOLDER: '/dashboard',
-  ASSESSOR: '/assessor/cases',
+  ASSESSOR: '/assessor/dashboard',
   GARAGE: '/garage/requests',
   CLAIMS_OFFICER: '/system-dashboard',
   CLAIMS_MANAGER: '/system-dashboard',

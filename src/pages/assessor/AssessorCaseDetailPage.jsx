@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { AlertTriangle, Upload } from 'lucide-react';
+import { AlertTriangle, Printer, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { claimApi, suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -59,13 +59,24 @@ export default function AssessorCaseDetailPage() {
       <PageTitleBanner
         title={claim.claimNumber}
         subtitle={`${claim.policy.vehicleRegNo} • ${claim.locationAddress}, ${claim.district}`}
-        actions={
-          <div className="flex items-center gap-2">
+        badges={
+          <>
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
+          </>
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            {claim.assessorReport && (
+              <a href={`/print/claim/${id}/ASSESSOR_REPORT`} target="_blank" rel="noopener noreferrer" title="Print Inspection Report">
+                <Button variant="secondary" size="sm" className="px-2.5">
+                  <Printer className="h-4 w-4" />
+                </Button>
+              </a>
+            )}
             {claim.suspiciousStatus !== 'FLAGGED' && claim.status !== 'PAID' && claim.status !== 'REJECTED' && (
-              <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
-                <AlertTriangle className="h-4 w-4" /> Flag Suspicious
+              <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)} title="Flag Suspicious" className="px-2.5">
+                <AlertTriangle className="h-4 w-4" />
               </Button>
             )}
           </div>
