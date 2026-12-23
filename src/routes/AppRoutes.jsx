@@ -68,12 +68,12 @@ export default function AppRoutes() {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<DashboardLayout />}>
-          {/* Dynamic Printable Documents (any authorized viewer) */}
-          <Route path="/claims/:id/voucher" element={<PrintableDocumentPage entityType="claim" defaultLayoutCode="SETTLEMENT_VOUCHER" />} />
-          <Route path="/print/claim/:id/:code" element={<PrintableDocumentPage entityType="claim" />} />
-          <Route path="/print/policy/:id/:code" element={<PrintableDocumentPage entityType="policy" />} />
+        {/* Standalone New-Window Printable Documents (No Sidebar / No Dashboard Chrome) */}
+        <Route path="/claims/:id/voucher" element={<PrintableDocumentPage entityType="claim" defaultLayoutCode="SETTLEMENT_VOUCHER" />} />
+        <Route path="/print/claim/:id/:code" element={<PrintableDocumentPage entityType="claim" />} />
+        <Route path="/print/policy/:id/:code" element={<PrintableDocumentPage entityType="policy" />} />
 
+        <Route element={<DashboardLayout />}>
           {/* Policyholder */}
           <Route element={<RoleRoute allowedRoles={[ROLES.POLICYHOLDER]} />}>
             <Route path="/dashboard" element={<PolicyholderDashboard />} />

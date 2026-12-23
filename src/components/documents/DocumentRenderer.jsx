@@ -219,33 +219,72 @@ export default function DocumentRenderer({ layout, context = SAMPLE_CONTEXT, tab
       <div className="space-y-4">
         {blocks.map((block) => {
           if (block.type === 'HEADER') {
+            const refValue =
+              context.claimNumber && context.claimNumber !== '—'
+                ? context.claimNumber
+                : context.policyNumber && context.policyNumber !== '—'
+                ? context.policyNumber
+                : null;
+            const refLabel =
+              context.claimNumber && context.claimNumber !== '—' ? 'CLAIM REF' : 'POLICY REF';
+
             return (
-              <div key={block.id} className="flex items-start justify-between gap-4 pb-2">
-                <div className="flex-1" style={{ textAlign: block.align || 'left' }}>
-                  <h1
-                    style={{
-                      fontSize: `${block.fontSize || 18}px`,
-                      fontWeight: block.bold !== false ? 800 : 400,
-                      fontStyle: block.italic ? 'italic' : 'normal',
-                      color: block.color || '#0f172a',
-                      lineHeight: 1.25,
-                    }}
-                  >
-                    {resolvePlaceholders(block.text, context)}
-                  </h1>
-                  {block.subtitle && (
-                    <p className="mt-1 text-slate-500" style={{ fontSize: `${Math.max((block.fontSize || 18) - 7, 9)}px` }}>
-                      {resolvePlaceholders(block.subtitle, context)}
-                    </p>
+              <div
+                key={block.id}
+                className="rounded-lg border border-slate-200/90 bg-slate-50/70 px-5 py-4 mb-2"
+                style={{ borderLeftWidth: '4px', borderLeftColor: accent }}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    {layout.showLogo && (
+                      <div className="w-14 h-14 rounded-lg bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+                        <img src={claimEaseLogo} alt="Logo" className="w-full h-full object-contain" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1" style={{ textAlign: block.align || 'left' }}>
+                      <p
+                        className="text-[10px] font-extrabold uppercase tracking-widest mb-0.5"
+                        style={{ color: accent }}
+                      >
+                        {resolvePlaceholders('{{companyName}}', context)}
+                      </p>
+                      <h1
+                        className="tracking-tight"
+                        style={{
+                          fontSize: `${block.fontSize || 18}px`,
+                          fontWeight: block.bold !== false ? 800 : 400,
+                          fontStyle: block.italic ? 'italic' : 'normal',
+                          color: block.color || '#0f172a',
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        {resolvePlaceholders(block.text, context)}
+                      </h1>
+                      {block.subtitle && (
+                        <p
+                          className="mt-1 text-slate-500 leading-snug"
+                          style={{ fontSize: `${Math.max((block.fontSize || 18) - 8, 9)}px` }}
+                        >
+                          {resolvePlaceholders(block.subtitle, context)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {refValue && (
+                    <div className="text-right shrink-0 pl-3 border-l border-slate-200/90 hidden sm:block">
+                      <span className="block text-[9px] font-extrabold uppercase tracking-widest text-slate-400">
+                        {refLabel}
+                      </span>
+                      <span className="block text-xs font-black font-mono text-slate-900 mt-0.5">
+                        {refValue}
+                      </span>
+                      <span className="block text-[10px] text-slate-500 mt-1">
+                        {context.todayDate}
+                      </span>
+                    </div>
                   )}
                 </div>
-                {layout.showLogo && (
-                  <img
-                    src={claimEaseLogo}
-                    alt="Logo"
-                    className="w-14 h-14 object-contain shrink-0 rounded-md border border-slate-100 p-1"
-                  />
-                )}
               </div>
             );
           }

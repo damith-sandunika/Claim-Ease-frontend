@@ -15,10 +15,13 @@ import {
   MapPin,
   Printer,
   Receipt,
+  Search,
   ShieldAlert,
   ShieldCheck,
+  User,
   UserCheck,
   Wrench,
+  X,
   XCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -35,13 +38,55 @@ import { formatRs } from '../../utils/formatCurrency';
 import { formatDate, formatDateTime } from '../../utils/formatDate';
 
 const STEPS = [
-  { key: 'accident', num: 1, label: 'Accident & Policy', icon: FileText },
-  { key: 'assessor', num: 2, label: 'Assessor Inspection', icon: UserCheck },
-  { key: 'estimates', num: 3, label: 'Garage Estimates', icon: Wrench },
-  { key: 'approval', num: 4, label: 'Approval & Risk', icon: ShieldCheck },
-  { key: 'final-bill', num: 5, label: 'Final Bill', icon: Receipt },
-  { key: 'payment', num: 6, label: 'Payment', icon: CreditCard },
-  { key: 'audit', num: 7, label: 'Docs & Audit Log', icon: History },
+  {
+    key: 'accident',
+    num: 1,
+    label: 'Accident & Policy',
+    desc: 'Verify policy validity, accident location, submitted photos, and past vehicle claim history.',
+    icon: FileText,
+  },
+  {
+    key: 'assessor',
+    num: 2,
+    label: 'Assessor Inspection',
+    desc: 'Assign a field assessor and review the on-site damage inspection report and photos.',
+    icon: UserCheck,
+  },
+  {
+    key: 'estimates',
+    num: 3,
+    label: 'Garage Estimates',
+    desc: 'Search and invite approved garages, compare itemized quotes, and select the best repair estimate.',
+    icon: Wrench,
+  },
+  {
+    key: 'approval',
+    num: 4,
+    label: 'Approval & Risk',
+    desc: 'Track multi-level approval tiers, recommended vs. approved payout, and suspicious risk holds.',
+    icon: ShieldCheck,
+  },
+  {
+    key: 'final-bill',
+    num: 5,
+    label: 'Final Bill',
+    desc: 'Review the final repair invoice submitted by the garage and compare any variance against approval.',
+    icon: Receipt,
+  },
+  {
+    key: 'payment',
+    num: 6,
+    label: 'Payment',
+    desc: 'Record the settlement payout reference and print the official payment advice or voucher.',
+    icon: CreditCard,
+  },
+  {
+    key: 'audit',
+    num: 7,
+    label: 'Docs & Audit Log',
+    desc: 'Inspect all uploaded documents and the immutable timeline of who changed each status and why.',
+    icon: History,
+  },
 ];
 
 function isImageDoc(doc) {
@@ -122,6 +167,7 @@ export default function OfficerClaimReviewPage() {
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [selectedGarageIds, setSelectedGarageIds] = useState([]);
+  const [garageSearch, setGarageSearch] = useState('');
   const [selectEstModal, setSelectEstModal] = useState(null);
   const [recommendedAmount, setRecommendedAmount] = useState('');
   const [selectNotes, setSelectNotes] = useState('');
@@ -237,23 +283,41 @@ export default function OfficerClaimReviewPage() {
         title={claim.claimNumber}
         subtitle={`${claim.policyholder.fullName} • ${claim.policy.vehicleRegNo} (${claim.policy.vehicleType}) • ${claim.district}`}
         backHref="/officer/queue"
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
+        badges={
+          <>
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
-            <Link to={`/claims/${id}/voucher`}>
-              <Button variant="secondary" size="sm">
-                <Printer className="h-3.5 w-3.5" /> PDF Voucher
+          </>
+        }
+        actions={
+          <div className="flex items-center gap-1.5">
+            <a href={`/claims/${id}/voucher`} target="_blank" rel="noopener noreferrer" title="Print Settlement Voucher">
+              <Button variant="secondary" size="sm" aria-label="Print Settlement Voucher" className="px-2.5">
+                <Printer className="h-4 w-4" />
               </Button>
-            </Link>
+            </a>
             {!isClosed && claim.suspiciousStatus !== 'FLAGGED' && (
-              <Button variant="warning" size="sm" onClick={() => setFlagOpen(true)}>
-                <AlertTriangle className="h-3.5 w-3.5" /> Flag Suspicious
+              <Button
+                variant="warning"
+                size="sm"
+                onClick={() => setFlagOpen(true)}
+                title="Flag Suspicious"
+                aria-label="Flag Suspicious"
+                className="px-2.5"
+              >
+                <AlertTriangle className="h-4 w-4" />
               </Button>
             )}
             {!isClosed && (
-              <Button variant="danger" size="sm" onClick={() => setRejectOpen(true)}>
-                <XCircle className="h-3.5 w-3.5" /> Reject
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setRejectOpen(true)}
+                title="Reject Claim"
+                aria-label="Reject Claim"
+                className="px-2.5"
+              >
+                <XCircle className="h-4 w-4" />
               </Button>
             )}
           </div>
@@ -300,6 +364,18 @@ export default function OfficerClaimReviewPage() {
             );
           })}
         </div>
+        {/* Active Step Short Description */}
+        {(() => {
+          const current = STEPS[activeIdx] || STEPS[0];
+          return (
+            <div className="mt-2.5 pt-2.5 border-t border-slate-100 text-center">
+              <span className="text-xs font-extrabold text-slate-900">
+                Step {current.num}: {current.label}
+              </span>
+              <span className="text-xs text-slate-500 ml-2">— {current.desc}</span>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Rejection / Suspicious Global Alerts */}
@@ -312,11 +388,11 @@ export default function OfficerClaimReviewPage() {
               <p className="mt-0.5">{claim.rejectionReason}</p>
             </div>
           </div>
-          <Link to={`/print/claim/${id}/CLAIM_REJECTION_LETTER`}>
-            <Button variant="danger" size="sm">
-              <Printer className="w-3.5 h-3.5" /> Print Rejection Letter
+          <a href={`/print/claim/${id}/CLAIM_REJECTION_LETTER`} target="_blank" rel="noopener noreferrer" title="Print Rejection Letter">
+            <Button variant="danger" size="sm" className="px-2.5" aria-label="Print Rejection Letter">
+              <Printer className="w-4 h-4" />
             </Button>
-          </Link>
+          </a>
         </div>
       )}
 
@@ -355,16 +431,16 @@ export default function OfficerClaimReviewPage() {
               title="Policy & Automated Validity Check"
               action={
                 <div className="flex items-center gap-1.5">
-                  <Link to={`/print/policy/${claim.policy.id}/POLICY_CERTIFICATE`}>
-                    <Button variant="secondary" size="sm">
-                      <Printer className="w-3.5 h-3.5" /> Policy Cert
+                  <a href={`/print/policy/${claim.policy.id}/POLICY_CERTIFICATE`} target="_blank" rel="noopener noreferrer" title="Print Policy Certificate">
+                    <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Policy Certificate">
+                      <FileText className="w-4 h-4" />
                     </Button>
-                  </Link>
-                  <Link to={`/print/claim/${id}/CLAIM_ACKNOWLEDGEMENT`}>
-                    <Button variant="secondary" size="sm">
-                      <Printer className="w-3.5 h-3.5" /> Ack. Receipt
+                  </a>
+                  <a href={`/print/claim/${id}/CLAIM_ACKNOWLEDGEMENT`} target="_blank" rel="noopener noreferrer" title="Print Claim Acknowledgement Receipt">
+                    <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Claim Acknowledgement Receipt">
+                      <Printer className="w-4 h-4" />
                     </Button>
-                  </Link>
+                  </a>
                 </div>
               }
             >
@@ -416,7 +492,11 @@ export default function OfficerClaimReviewPage() {
                     <div className="flex items-center gap-2">
                       <ClaimStatusBadge status={h.status} />
                       <span className="font-bold">{h.approvedAmount ? formatRs(h.approvedAmount) : '—'}</span>
-                      <Link to={`/officer/claims/${h.id}`}><Button size="sm" variant="secondary">View</Button></Link>
+                      <a href={`/officer/claims/${h.id}`} target="_blank" rel="noopener noreferrer" title="Open past claim in new window">
+                        <Button size="sm" variant="secondary" className="px-2.5" aria-label="Open past claim in new window">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Button>
+                      </a>
                     </div>
                   </div>
                 ))}
@@ -455,11 +535,11 @@ export default function OfficerClaimReviewPage() {
           <Card
             title="Assessor Site Inspection Report"
             action={
-              <Link to={`/print/claim/${id}/ASSESSOR_REPORT`}>
-                <Button variant="secondary" size="sm">
-                  <Printer className="w-3.5 h-3.5" /> Print Inspection Report
+              <a href={`/print/claim/${id}/ASSESSOR_REPORT`} target="_blank" rel="noopener noreferrer" title="Print Assessor Inspection Report">
+                <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Assessor Inspection Report">
+                  <Printer className="w-4 h-4" />
                 </Button>
-              </Link>
+              </a>
             }
           >
             {claim.assessorReport ? (
@@ -500,15 +580,15 @@ export default function OfficerClaimReviewPage() {
                 : 'Invite approved garages to submit standardized itemized estimates'
             }
             action={
-              <div className="flex items-center gap-2">
-                <Link to={`/print/claim/${id}/GARAGE_WORK_ORDER`}>
-                  <Button variant="secondary" size="sm">
-                    <Printer className="w-3.5 h-3.5" /> Print Work Order
+              <div className="flex items-center gap-1.5">
+                <a href={`/print/claim/${id}/GARAGE_WORK_ORDER`} target="_blank" rel="noopener noreferrer" title="Print Garage Work Order">
+                  <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Garage Work Order">
+                    <Printer className="w-4 h-4" />
                   </Button>
-                </Link>
+                </a>
                 {!isClosed && (
-                  <Button size="sm" onClick={() => setInviteOpen(true)}>
-                    <Wrench className="w-3.5 h-3.5" /> Request Estimates
+                  <Button size="sm" onClick={() => setInviteOpen(true)} title="Invite Approved Garages">
+                    <Wrench className="w-3.5 h-3.5" /> Invite
                   </Button>
                 )}
               </div>
@@ -597,14 +677,16 @@ export default function OfficerClaimReviewPage() {
             title="Multi-Level Approval Chain"
             subtitle="Approval tiers automatically matched based on recommended payout (Rs.)"
             action={
-              <div className="flex items-center gap-2">
-                <Link to={`/print/claim/${id}/GARAGE_WORK_ORDER`}>
-                  <Button variant="secondary" size="sm">
-                    <Printer className="w-3.5 h-3.5" /> Print Work Order
+              <div className="flex items-center gap-1.5">
+                <a href={`/print/claim/${id}/GARAGE_WORK_ORDER`} target="_blank" rel="noopener noreferrer" title="Print Garage Work Order">
+                  <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Garage Work Order">
+                    <Printer className="w-4 h-4" />
                   </Button>
-                </Link>
-                <Link to="/manager/approvals">
-                  <Button variant="secondary" size="sm">Open Approval Queue</Button>
+                </a>
+                <Link to="/manager/approvals" title="Open Approval Queue">
+                  <Button variant="secondary" size="sm" className="px-2.5" aria-label="Open Approval Queue">
+                    <ExternalLink className="w-4 h-4" />
+                  </Button>
                 </Link>
               </div>
             }
@@ -647,11 +729,11 @@ export default function OfficerClaimReviewPage() {
         <Card
           title="Final Repair Bill & Invoice"
           action={
-            <Link to={`/print/claim/${id}/SETTLEMENT_VOUCHER`}>
-              <Button variant="secondary" size="sm">
-                <Printer className="w-3.5 h-3.5" /> Print Settlement Voucher
+            <a href={`/print/claim/${id}/SETTLEMENT_VOUCHER`} target="_blank" rel="noopener noreferrer" title="Print Settlement Voucher">
+              <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Settlement Voucher">
+                <Printer className="w-4 h-4" />
               </Button>
-            </Link>
+            </a>
           }
         >
           {claim.finalBill ? (
@@ -700,12 +782,12 @@ export default function OfficerClaimReviewPage() {
                 <div><span className="text-emerald-700 uppercase font-bold text-[10px] block">Paid By & Date</span><strong className="text-emerald-900">{claim.payment.paidByName} • {formatDateTime(claim.payment.paidAt)}</strong></div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link to={`/print/claim/${id}/PAYMENT_ADVICE`}>
-                  <Button size="sm"><Printer className="w-3.5 h-3.5" /> Print Payment Advice</Button>
-                </Link>
-                <Link to={`/print/claim/${id}/SETTLEMENT_VOUCHER`}>
-                  <Button variant="secondary" size="sm"><Printer className="w-3.5 h-3.5" /> Print Settlement Voucher</Button>
-                </Link>
+                <a href={`/print/claim/${id}/PAYMENT_ADVICE`} target="_blank" rel="noopener noreferrer" title="Print Payment Advice">
+                  <Button size="sm"><Printer className="w-3.5 h-3.5" /> Payment Advice</Button>
+                </a>
+                <a href={`/print/claim/${id}/SETTLEMENT_VOUCHER`} target="_blank" rel="noopener noreferrer" title="Print Settlement Voucher">
+                  <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Settlement Voucher"><FileText className="w-4 h-4" /></Button>
+                </a>
                 {claim.payment.receiptUrl && (
                   <a href={claim.payment.receiptUrl} target="_blank" rel="noreferrer">
                     <Button variant="secondary" size="sm"><ExternalLink className="w-3.5 h-3.5" /> View Payment Receipt</Button>
@@ -738,46 +820,85 @@ export default function OfficerClaimReviewPage() {
           </Card>
 
           <Card
-            title={`Immutable Claim Audit Trail (${claim.auditTrail.length})`}
-            subtitle="Every decision, approval, flag, and status change recorded with actor, timestamp, and reason"
+            title={`Immutable Claim Audit Trail (${claim.auditTrail?.length || 0})`}
+            subtitle="Every status change, approval, flag, and action with who performed it, when, and why"
             action={
-              <Link to={`/print/claim/${id}/AUDIT_DOSSIER`}>
-                <Button variant="secondary" size="sm">
-                  <Printer className="w-3.5 h-3.5" /> Print Audit Dossier
+              <a href={`/print/claim/${id}/AUDIT_DOSSIER`} target="_blank" rel="noopener noreferrer" title="Print Audit Dossier">
+                <Button variant="secondary" size="sm" className="px-2.5" aria-label="Print Audit Dossier">
+                  <Printer className="w-4 h-4" />
                 </Button>
-              </Link>
+              </a>
             }
           >
-            <div className="space-y-2">
-              {claim.auditTrail.map((log) => (
-                <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 text-xs p-3 rounded-md bg-slate-50 border border-slate-100">
-                  <div>
-                    <span className="font-bold text-slate-900">{log.action}</span>{' '}
-                    <span className="text-slate-500">by {log.performedByName} ({log.performedRole})</span>
-                    {log.newValue && <span className="text-blue-700 font-semibold"> → {log.newValue}</span>}
-                    {log.reason && <p className="text-slate-600 mt-0.5">Reason: {log.reason}</p>}
+            {!claim.auditTrail || claim.auditTrail.length === 0 ? (
+              <EmptyState icon={History} title="No audit logs yet" description="Actions and status changes on this claim will be logged automatically." />
+            ) : (
+              <div className="space-y-2.5">
+                {claim.auditTrail.map((log) => (
+                  <div key={log.id} className="p-3.5 rounded-lg bg-slate-50/90 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-extrabold text-[10px] uppercase">
+                          {log.action?.replaceAll('_', ' ')}
+                        </span>
+                        {log.oldValue && (
+                          <span className="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-semibold text-[10px]">
+                            {log.oldValue}
+                          </span>
+                        )}
+                        {log.oldValue && log.newValue && <span className="text-slate-400 font-bold">→</span>}
+                        {log.newValue && (
+                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                            {log.newValue}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-slate-700">
+                        <span className="inline-flex items-center gap-1 font-bold text-slate-900">
+                          <User className="w-3.5 h-3.5 text-blue-600" />
+                          {log.performedByName || 'System'}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600">
+                          {log.performedRole?.replaceAll('_', ' ') || 'SYSTEM'}
+                        </span>
+                      </div>
+                      {log.reason && <p className="text-slate-600">{log.reason}</p>}
+                    </div>
+                    <span className="text-[11px] font-medium text-slate-400 shrink-0">{formatDateTime(log.createdAt)}</span>
                   </div>
-                  <span className="text-[11px] text-slate-400">{formatDateTime(log.createdAt)}</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </Card>
         </div>
       )}
 
-      {/* Linked Step Footer Navigation (Previous / Next Step) */}
+      {/* Linked Step Footer Navigation (Icon-Only Previous / Next Step) */}
       <div className="flex items-center justify-between pt-2">
         <div>
           {activeIdx > 0 && (
-            <Button variant="secondary" size="sm" onClick={() => goToStep(STEPS[activeIdx - 1].key)}>
-              <ArrowLeft className="w-4 h-4" /> Step {STEPS[activeIdx - 1].num}: {STEPS[activeIdx - 1].label}
+            <Button
+              variant="secondary"
+              size="sm"
+              className="px-3"
+              onClick={() => goToStep(STEPS[activeIdx - 1].key)}
+              title={`Previous: ${STEPS[activeIdx - 1].label}`}
+              aria-label={`Previous: ${STEPS[activeIdx - 1].label}`}
+            >
+              <ArrowLeft className="w-4 h-4" />
             </Button>
           )}
         </div>
         <div>
           {activeIdx < STEPS.length - 1 && (
-            <Button size="sm" onClick={() => goToStep(STEPS[activeIdx + 1].key)}>
-              Step {STEPS[activeIdx + 1].num}: {STEPS[activeIdx + 1].label} <ArrowRight className="w-4 h-4" />
+            <Button
+              size="sm"
+              className="px-3"
+              onClick={() => goToStep(STEPS[activeIdx + 1].key)}
+              title={`Next: ${STEPS[activeIdx + 1].label}`}
+              aria-label={`Next: ${STEPS[activeIdx + 1].label}`}
+            >
+              <ArrowRight className="w-4 h-4" />
             </Button>
           )}
         </div>
@@ -799,28 +920,116 @@ export default function OfficerClaimReviewPage() {
       </Modal>
 
       {/* Action Modals */}
-      <Modal open={inviteOpen} onClose={() => setInviteOpen(false)} title="Invite Approved Garages">
-        <div className="space-y-3">
-          {garages.map((g) => (
-            <label key={g.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
-              <div>
-                <span className="font-semibold text-sm block">{g.name}</span>
-                <span className="text-xs text-slate-500">{g.district} • {g.address}</span>
+      <Modal
+        open={inviteOpen}
+        onClose={() => {
+          setInviteOpen(false);
+          setGarageSearch('');
+        }}
+        title="Invite Approved Garages"
+      >
+        <div className="space-y-3.5">
+          {/* Selected Garages Chips */}
+          {selectedGarageIds.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Selected Garages ({selectedGarageIds.length})
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedGarageIds.map((gid) => {
+                  const g = garages.find((item) => item.id === gid);
+                  if (!g) return null;
+                  return (
+                    <span
+                      key={gid}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-xs font-bold text-blue-800"
+                    >
+                      {g.name} ({g.district})
+                      <button
+                        type="button"
+                        onClick={() => setSelectedGarageIds((prev) => prev.filter((x) => x !== gid))}
+                        className="text-blue-500 hover:text-rose-600 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  );
+                })}
               </div>
-              <input
-                type="checkbox"
-                checked={selectedGarageIds.includes(g.id)}
-                onChange={(e) =>
-                  setSelectedGarageIds((prev) =>
-                    e.target.checked ? [...prev, g.id] : prev.filter((x) => x !== g.id)
-                  )
+            </div>
+          )}
+
+          {/* Search Input */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={garageSearch}
+              onChange={(e) => setGarageSearch(e.target.value)}
+              placeholder="Search approved garage by name, district, or address..."
+              className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              autoFocus
+            />
+          </div>
+
+          {/* Search Results (only shown when user searches) */}
+          {garageSearch.trim().length === 0 ? (
+            <p className="text-xs text-slate-500 text-center py-5 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+              Type a garage name or district (e.g. Colombo, Kandy) to search and select garages.
+            </p>
+          ) : (
+            <div className="max-h-56 overflow-y-auto space-y-1.5 custom-scrollbar">
+              {(() => {
+                const q = garageSearch.trim().toLowerCase();
+                const matches = garages.filter(
+                  (g) =>
+                    g.name?.toLowerCase().includes(q) ||
+                    g.district?.toLowerCase().includes(q) ||
+                    g.address?.toLowerCase().includes(q)
+                );
+                if (matches.length === 0) {
+                  return <p className="text-xs text-slate-500 text-center py-4">No matching approved garages found.</p>;
                 }
-              />
-            </label>
-          ))}
-          <div className="flex justify-end gap-2 pt-3">
+                return matches.map((g) => {
+                  const checked = selectedGarageIds.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedGarageIds((prev) =>
+                          checked ? prev.filter((x) => x !== g.id) : [...prev, g.id]
+                        )
+                      }
+                      className={`w-full text-left flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
+                        checked
+                          ? 'border-blue-400 bg-blue-50/70'
+                          : 'border-slate-200 bg-white hover:bg-slate-50'
+                      }`}
+                    >
+                      <div>
+                        <span className="font-bold text-sm text-slate-900 block">{g.name}</span>
+                        <span className="text-xs text-slate-500">{g.district} • {g.address}</span>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          checked ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {checked ? 'Selected' : '+ Select'}
+                      </span>
+                    </button>
+                  );
+                });
+              })()}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <Button variant="secondary" onClick={() => setInviteOpen(false)}>Cancel</Button>
-            <Button onClick={handleInviteGarages}>Send Estimate Requests</Button>
+            <Button onClick={handleInviteGarages} disabled={selectedGarageIds.length === 0}>
+              Send Request ({selectedGarageIds.length})
+            </Button>
           </div>
         </div>
       </Modal>

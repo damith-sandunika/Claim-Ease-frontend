@@ -56,9 +56,9 @@ export default function ManagePoliciesPage() {
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs font-bold text-slate-800">{formatRs(p.coverAmount)}</span>
                 <div className="flex items-center gap-1.5">
-                  <Link to={`/print/policy/${p.id}/POLICY_CERTIFICATE`}>
-                    <Button size="sm" variant="secondary" title="Print Policy Certificate"><Printer className="w-3.5 h-3.5" /></Button>
-                  </Link>
+                  <a href={`/print/policy/${p.id}/POLICY_CERTIFICATE`} target="_blank" rel="noopener noreferrer" title="Print Policy Certificate">
+                    <Button size="sm" variant="secondary" className="px-2.5" aria-label="Print Policy Certificate"><Printer className="w-3.5 h-3.5" /></Button>
+                  </a>
                   <Link to={`/admin/policies/${p.id}/edit`}>
                     <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
                   </Link>
@@ -94,9 +94,9 @@ export default function ManagePoliciesPage() {
                 </td>
                 <td className="px-5 py-3.5 text-right">
                   <div className="inline-flex items-center gap-1.5">
-                    <Link to={`/print/policy/${p.id}/POLICY_CERTIFICATE`}>
-                      <Button size="sm" variant="secondary" title="Print Policy Certificate"><Printer className="w-3.5 h-3.5" /> Print</Button>
-                    </Link>
+                    <a href={`/print/policy/${p.id}/POLICY_CERTIFICATE`} target="_blank" rel="noopener noreferrer" title="Print Policy Certificate">
+                      <Button size="sm" variant="secondary" className="px-2.5" aria-label="Print Policy Certificate"><Printer className="w-3.5 h-3.5" /></Button>
+                    </a>
                     <Link to={`/admin/policies/${p.id}/edit`}>
                       <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
                     </Link>

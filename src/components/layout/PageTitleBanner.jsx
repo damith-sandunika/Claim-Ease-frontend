@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { ROLE_HOME } from '../../utils/constants';
 import { useAuth } from '../../context/AuthContext';
 
-export default function PageTitleBanner({ title, subtitle, actions, backHref = null, hideBack = false }) {
+export default function PageTitleBanner({ title, subtitle, badges = null, actions, backHref = null, hideBack = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -51,9 +51,12 @@ export default function PageTitleBanner({ title, subtitle, actions, backHref = n
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight truncate">
-              {title}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight truncate">
+                {title}
+              </h1>
+              {badges && <div className="flex flex-wrap items-center gap-1.5">{badges}</div>}
+            </div>
             {subtitle && (
               <p className="text-[11px] sm:text-xs font-medium text-slate-500 mt-0.5 truncate">
                 {subtitle}

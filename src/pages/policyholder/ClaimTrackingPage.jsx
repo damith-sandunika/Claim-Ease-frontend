@@ -58,23 +58,23 @@ export default function ClaimTrackingPage() {
           <div className="flex flex-wrap items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
             <SuspiciousBadge status={claim.suspiciousStatus} />
-            <Link to={`/print/claim/${id}/CLAIM_ACKNOWLEDGEMENT`}>
+            <a href={`/print/claim/${id}/CLAIM_ACKNOWLEDGEMENT`} target="_blank" rel="noopener noreferrer" title="Print Acknowledgement Receipt">
               <Button variant="secondary" size="sm">
                 <Printer className="w-3.5 h-3.5" /> Ack. Receipt
               </Button>
-            </Link>
+            </a>
             {claim.status === 'PAID' && (
-              <Link to={`/print/claim/${id}/PAYMENT_ADVICE`}>
+              <a href={`/print/claim/${id}/PAYMENT_ADVICE`} target="_blank" rel="noopener noreferrer" title="Print Payment Advice">
                 <Button variant="secondary" size="sm">
                   <Printer className="w-3.5 h-3.5" /> Payment Advice
                 </Button>
-              </Link>
+              </a>
             )}
-            <Link to={`/claims/${id}/voucher`}>
+            <a href={`/claims/${id}/voucher`} target="_blank" rel="noopener noreferrer" title="Print Settlement Voucher">
               <Button variant="secondary" size="sm">
                 <Printer className="w-3.5 h-3.5" /> Settlement Voucher
               </Button>
-            </Link>
+            </a>
           </div>
         }
       />
@@ -88,11 +88,11 @@ export default function ClaimTrackingPage() {
               <p className="text-sm text-rose-800 mt-1">{claim.rejectionReason}</p>
             </div>
           </div>
-          <Link to={`/print/claim/${id}/CLAIM_REJECTION_LETTER`}>
+          <a href={`/print/claim/${id}/CLAIM_REJECTION_LETTER`} target="_blank" rel="noopener noreferrer" title="Print Rejection Letter">
             <Button variant="danger" size="sm">
               <Printer className="w-3.5 h-3.5" /> Rejection Letter
             </Button>
-          </Link>
+          </a>
         </div>
       )}
 
