@@ -159,14 +159,11 @@ export default function PolicyFormPage() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <FormInput
-                      label="Policy Number (Auto if blank)"
-                      name="policyNumber"
-                      disabled={isEdit}
-                      placeholder="Auto-generated (e.g. POL-1)"
-                    />
-                    <div className="sm:col-span-2">
+                  <div className={`grid grid-cols-1 ${isEdit ? 'sm:grid-cols-2 lg:grid-cols-3' : ''} gap-4`}>
+                    {isEdit && (
+                      <FormInput label="Policy Number" name="policyNumber" disabled />
+                    )}
+                    <div className={isEdit ? 'sm:col-span-2' : 'w-full'}>
                       <FormSelect label="Select Policyholder" name="policyholderId">
                         <option value="">-- Choose a registered policyholder --</option>
                         {policyholders.map((h) => (
