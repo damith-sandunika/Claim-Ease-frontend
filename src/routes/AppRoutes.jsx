@@ -44,6 +44,8 @@ import ManagePoliciesPage from '../pages/admin/ManagePoliciesPage';
 import PolicyFormPage from '../pages/admin/PolicyFormPage';
 import ManageGaragesPage from '../pages/admin/ManageGaragesPage';
 import CreateGaragePage from '../pages/admin/CreateGaragePage';
+import GarageDetailPage from '../pages/admin/GarageDetailPage';
+import EditGaragePage from '../pages/admin/EditGaragePage';
 import ApprovalRulesPage from '../pages/admin/ApprovalRulesPage';
 import ApprovalRuleFormPage from '../pages/admin/ApprovalRuleFormPage';
 import NotificationTemplatesPage from '../pages/admin/NotificationTemplatesPage';
@@ -134,6 +136,8 @@ export default function AppRoutes() {
             <Route path="/admin/policies/:id/edit" element={<PolicyFormPage />} />
             <Route path="/admin/garages" element={<ManageGaragesPage />} />
             <Route path="/admin/garages/new" element={<CreateGaragePage />} />
+            <Route path="/admin/garages/:id" element={<GarageDetailPage />} />
+            <Route path="/admin/garages/:id/edit" element={<EditGaragePage />} />
             <Route path="/admin/approval-rules" element={<ApprovalRulesPage />} />
             <Route path="/admin/approval-rules/new" element={<ApprovalRuleFormPage />} />
             <Route path="/admin/approval-rules/:id/edit" element={<ApprovalRuleFormPage />} />

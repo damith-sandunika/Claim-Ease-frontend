@@ -40,7 +40,9 @@ export const assessorApi = {
 
 export const garageApi = {
   getAll: (params) => api.get('/garages', { params }).then((r) => r.data.data),
+  getDetail: (id) => api.get(`/garages/${id}`).then((r) => r.data.data),
   create: (payload) => api.post('/garages', payload).then((r) => r.data.data),
+  update: (id, payload) => api.put(`/garages/${id}`, payload).then((r) => r.data.data),
   updateApproval: (id, approved) => api.patch(`/garages/${id}/approval`, { approved }).then((r) => r.data.data),
 };
 

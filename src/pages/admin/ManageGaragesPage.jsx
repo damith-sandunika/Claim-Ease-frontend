@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Edit3, Eye, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { garageApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -38,10 +38,10 @@ export default function ManageGaragesPage() {
   if (loading) return <Spinner text="Loading garages..." />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full">
       <PageTitleBanner
         title="Approved Garages Network"
-        subtitle="Register and approve repair garages to receive estimate requests"
+        subtitle="Register, inspect past jobs, manage portal login access, and approve repair garages"
         actions={
           <Link to="/admin/garages/new">
             <Button size="sm">
@@ -52,34 +52,76 @@ export default function ManageGaragesPage() {
       />
 
       <Card title={`Registered Garages (${garages.length})`} noPadding>
-        <DataTable headers={['Garage', 'District & Address', 'Contact', 'Status', { label: 'Action', align: 'right' }]}>
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-slate-100">
           {garages.map((g) => (
-            <tr key={g.id} className="hover:bg-blue-50/30 transition-colors">
-              <td className="px-5 py-3.5">
-                <span className="font-bold text-sm text-slate-900 block">{g.name}</span>
-                <span className="text-xs text-slate-500">Reg: {g.registrationNo}</span>
-              </td>
-              <td className="px-5 py-3.5">
-                <span className="font-semibold text-sm block">{g.district}</span>
-                <span className="text-xs text-slate-500">{g.address}</span>
-              </td>
-              <td className="px-5 py-3.5 text-xs text-slate-600">
-                <div>{g.contactPhone}</div>
-                <div>{g.email}</div>
-              </td>
-              <td className="px-5 py-3.5">
-                <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${g.isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+            <div key={g.id} className="p-4 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-bold text-sm text-slate-900">{g.name}</p>
+                  <p className="text-xs text-slate-500">Reg: {g.registrationNo} • {g.district}</p>
+                </div>
+                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${g.isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                   {g.isApproved ? 'APPROVED' : 'SUSPENDED'}
                 </span>
-              </td>
-              <td className="px-5 py-3.5 text-right">
+              </div>
+              <p className="text-xs text-slate-600">{g.contactPhone} • {g.email}</p>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <Link to={`/admin/garages/${g.id}`}>
+                  <Button size="sm" variant="secondary"><Eye className="w-3.5 h-3.5" /> View</Button>
+                </Link>
+                <Link to={`/admin/garages/${g.id}/edit`}>
+                  <Button size="sm" variant="secondary"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
+                </Link>
                 <Button variant="secondary" size="sm" onClick={() => toggleApproval(g)}>
                   {g.isApproved ? 'Suspend' : 'Approve'}
                 </Button>
-              </td>
-            </tr>
+              </div>
+            </div>
           ))}
-        </DataTable>
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block">
+          <DataTable headers={['Garage', 'District & Address', 'Portal Login & Phone', 'Status', { label: 'Action', align: 'right' }]}>
+            {garages.map((g) => (
+              <tr key={g.id} className="hover:bg-blue-50/30 transition-colors">
+                <td className="px-5 py-3.5">
+                  <Link to={`/admin/garages/${g.id}`} className="font-bold text-sm text-blue-700 hover:underline block">
+                    {g.name}
+                  </Link>
+                  <span className="text-xs text-slate-500">Reg: {g.registrationNo}</span>
+                </td>
+                <td className="px-5 py-3.5">
+                  <span className="font-semibold text-sm block">{g.district}</span>
+                  <span className="text-xs text-slate-500">{g.address}</span>
+                </td>
+                <td className="px-5 py-3.5 text-xs text-slate-600">
+                  <div className="font-semibold text-slate-800">{g.email}</div>
+                  <div>{g.contactPhone}</div>
+                </td>
+                <td className="px-5 py-3.5">
+                  <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${g.isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                    {g.isApproved ? 'APPROVED' : 'SUSPENDED'}
+                  </span>
+                </td>
+                <td className="px-5 py-3.5 text-right">
+                  <div className="inline-flex items-center gap-1.5">
+                    <Link to={`/admin/garages/${g.id}`} title="View Garage & Past Jobs">
+                      <Button variant="secondary" size="sm" className="px-2.5"><Eye className="w-3.5 h-3.5" /></Button>
+                    </Link>
+                    <Link to={`/admin/garages/${g.id}/edit`} title="Edit Garage & Login">
+                      <Button variant="secondary" size="sm" className="px-2.5"><Edit3 className="w-3.5 h-3.5" /></Button>
+                    </Link>
+                    <Button variant="secondary" size="sm" onClick={() => toggleApproval(g)}>
+                      {g.isApproved ? 'Suspend' : 'Approve'}
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        </div>
       </Card>
     </div>
   );
