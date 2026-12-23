@@ -20,7 +20,7 @@ export const linkPolicySchema = Yup.object({
 });
 
 export const policySchema = Yup.object({
-  policyNumber: Yup.string().required('Policy number is required'),
+  policyNumber: Yup.string().notRequired(),
   policyholderId: Yup.string().required('Please select a policyholder'),
   vehicleRegNo: Yup.string().required('Vehicle registration is required'),
   vehicleType: Yup.string().required('Vehicle type is required'),

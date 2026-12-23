@@ -33,7 +33,7 @@ export default function StaffDetailPage() {
     <div className="space-y-5 w-full">
       <PageTitleBanner
         title={staff.fullName}
-        subtitle={`${staff.role.replaceAll('_', ' ')} • ${staff.email} • ${staff.isActive ? 'ACTIVE' : 'DISABLED'}`}
+        subtitle={`${staff.employeeCode ? `${staff.employeeCode} • ` : ''}${staff.designation || staff.role.replaceAll('_', ' ')} • ${staff.branch || 'Head Office'} • ${staff.isActive ? 'ACTIVE' : 'DISABLED'}`}
         backHref="/admin/users"
         actions={
           <Link to={`/admin/users/${id}/edit`}>
@@ -59,11 +59,23 @@ export default function StaffDetailPage() {
       </div>
 
       {/* Staff Profile & Assessor Details */}
-      <Card title="Staff Profile & Contact Information">
+      <Card title="Staff Profile, HR & Contact Information">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div>
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">Employee Code</span>
+            <strong className="font-mono text-blue-700">{staff.employeeCode || '—'}</strong>
+          </div>
           <div>
             <span className="text-[11px] font-bold uppercase text-slate-400 block">Full Name</span>
             <strong className="text-slate-900">{staff.fullName}</strong>
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">Department & Designation</span>
+            <span className="text-slate-800 font-semibold">{staff.department || '—'} • {staff.designation || staff.role.replaceAll('_', ' ')}</span>
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">Branch / Office</span>
+            <span className="text-slate-800 font-semibold">{staff.branch || '—'}</span>
           </div>
           <div>
             <span className="text-[11px] font-bold uppercase text-slate-400 block">Email</span>
@@ -74,13 +86,27 @@ export default function StaffDetailPage() {
             <span className="inline-flex items-center gap-1.5 text-slate-700"><Phone className="w-3.5 h-3.5 text-slate-400" /> {staff.phone}</span>
           </div>
           <div>
-            <span className="text-[11px] font-bold uppercase text-slate-400 block">NIC / Joined</span>
-            <span className="text-slate-700">{staff.nicNumber || '—'} • {formatDate(staff.createdAt)}</span>
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">NIC & Date of Birth</span>
+            <span className="text-slate-700">{staff.nicNumber || '—'}{staff.dateOfBirth ? ` • DOB: ${formatDate(staff.dateOfBirth)}` : ''}</span>
+          </div>
+          <div>
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">Joined Date</span>
+            <span className="text-slate-700">{staff.joinedDate ? formatDate(staff.joinedDate) : formatDate(staff.createdAt)}</span>
+          </div>
+          <div className="sm:col-span-2">
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">Residential Address</span>
+            <span className="text-slate-700">{staff.address || '—'}</span>
+          </div>
+          <div className="sm:col-span-2">
+            <span className="text-[11px] font-bold uppercase text-slate-400 block">Emergency Contact</span>
+            <span className="text-slate-700">
+              {staff.emergencyContactName || '—'}{staff.emergencyContactPhone ? ` (${staff.emergencyContactPhone})` : ''}
+            </span>
           </div>
           {staff.assessorProfile && (
             <>
               <div>
-                <span className="text-[11px] font-bold uppercase text-slate-400 block">Base District</span>
+                <span className="text-[11px] font-bold uppercase text-slate-400 block">Assessor Base District</span>
                 <strong className="text-blue-700">{staff.assessorProfile.district}</strong>
               </div>
               <div>
@@ -90,6 +116,12 @@ export default function StaffDetailPage() {
                 </span>
               </div>
             </>
+          )}
+          {staff.staffNotes && (
+            <div className="sm:col-span-2 lg:col-span-4 pt-2 border-t border-slate-100">
+              <span className="text-[11px] font-bold uppercase text-slate-400 block mb-0.5">HR / Staff Notes</span>
+              <p className="text-xs text-slate-600">{staff.staffNotes}</p>
+            </div>
           )}
         </div>
       </Card>

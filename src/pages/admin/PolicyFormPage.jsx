@@ -70,7 +70,7 @@ export default function PolicyFormPage() {
   if (loading) return <Spinner text="Loading policy form..." />;
 
   const defaultValues = initial || {
-    policyNumber: `POL-2026-${Math.floor(100000 + Math.random() * 900000)}`,
+    policyNumber: '',
     policyholderId: '',
     vehicleRegNo: '',
     vehicleType: vehicleTypes[0]?.code || '',
@@ -159,7 +159,12 @@ export default function PolicyFormPage() {
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <FormInput label="Policy Number" name="policyNumber" disabled={isEdit} />
+                    <FormInput
+                      label="Policy Number (Auto if blank)"
+                      name="policyNumber"
+                      disabled={isEdit}
+                      placeholder="Auto-generated (e.g. POL-1)"
+                    />
                     <div className="sm:col-span-2">
                       <FormSelect label="Select Policyholder" name="policyholderId">
                         <option value="">-- Choose a registered policyholder --</option>
