@@ -1,35 +1,46 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Card, DataTable, Spinner } from '../../components/common/UI';
+import Pagination from '../../components/common/Pagination';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { formatDateTime } from '../../utils/formatDate';
 
 export default function AuditLogsPage() {
-  const [logs, setLogs] = useState([]);
+  const [pageData, setPageData] = useState({ content: [], page: 0, totalPages: 0, totalElements: 0, size: 25 });
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    adminApi
-      .getAuditLogs()
-      .then(setLogs)
-      .catch((err) => toast.error(getErrorMessage(err)))
-      .finally(() => setLoading(false));
+  const load = useCallback(async (p) => {
+    setLoading(true);
+    try {
+      const res = await adminApi.getAuditLogsPaged({ page: p, size: 25 });
+      setPageData(res);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  if (loading) return <Spinner text="Loading audit trail..." />;
+  useEffect(() => {
+    load(page);
+  }, [page, load]);
+
+  if (loading && pageData.content.length === 0) return <Spinner text="Loading audit trail..." />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full">
       <PageTitleBanner
         title="System Audit Logs"
         subtitle="Immutable record of every claim decision, approval, suspicious flag, and configuration change"
+        hideBack
       />
 
-      <Card title={`Recent Activity (${logs.length})`} noPadding>
+      <Card title={`Audit Activity (${pageData.totalElements.toLocaleString()} total)`} noPadding>
         <DataTable headers={['Timestamp', 'Action', 'Entity', 'Actor', 'Change', 'Reason']}>
-          {logs.map((l) => (
+          {pageData.content.map((l) => (
             <tr key={l.id} className="hover:bg-blue-50/30 transition-colors text-xs">
               <td className="px-5 py-3 text-slate-500 whitespace-nowrap">{formatDateTime(l.createdAt)}</td>
               <td className="px-5 py-3 font-bold text-slate-900">{l.action}</td>
@@ -45,6 +56,13 @@ export default function AuditLogsPage() {
             </tr>
           ))}
         </DataTable>
+        <Pagination
+          page={pageData.page}
+          totalPages={pageData.totalPages}
+          totalElements={pageData.totalElements}
+          size={pageData.size}
+          onPageChange={setPage}
+        />
       </Card>
     </div>
   );

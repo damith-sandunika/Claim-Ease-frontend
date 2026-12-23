@@ -8,6 +8,7 @@ export const authApi = {
 
 export const policyApi = {
   getAll: () => api.get('/policies').then((r) => r.data.data),
+  getPaged: (params) => api.get('/policies/paged', { params }).then((r) => r.data.data),
   getById: (id) => api.get(`/policies/${id}`).then((r) => r.data.data),
   getMy: () => api.get('/policies/my').then((r) => r.data.data),
   getExpiring: (days = 30) => api.get('/policies/expiring', { params: { days } }).then((r) => r.data.data),
@@ -17,6 +18,7 @@ export const policyApi = {
 
 export const claimApi = {
   list: (params) => api.get('/claims', { params }).then((r) => r.data.data),
+  listPaged: (params) => api.get('/claims/paged', { params }).then((r) => r.data.data),
   getDetail: (id) => api.get(`/claims/${id}`).then((r) => r.data.data),
   create: (payload) => api.post('/claims', payload).then((r) => r.data.data),
   uploadDocument: (claimId, file, category) => {
@@ -112,11 +114,14 @@ export const adminApi = {
   createUser: (payload) => api.post('/admin/users', payload).then((r) => r.data.data),
   updateUserStatus: (id, active) => api.patch(`/admin/users/${id}/status`, { active }).then((r) => r.data.data),
   getAuditLogs: () => api.get('/audit-logs').then((r) => r.data.data),
+  getAuditLogsPaged: (params) => api.get('/audit-logs/paged', { params }).then((r) => r.data.data),
   getTemplates: () => api.get('/admin/notification-templates').then((r) => r.data.data),
   getTemplateById: (id) => api.get(`/admin/notification-templates/${id}`).then((r) => r.data.data),
   updateTemplate: (id, payload) => api.put(`/admin/notification-templates/${id}`, payload).then((r) => r.data.data),
   getNotificationLogs: (channel) =>
     api.get('/notification-logs', { params: channel ? { channel } : {} }).then((r) => r.data.data),
+  getNotificationLogsPaged: (params) =>
+    api.get('/notification-logs/paged', { params }).then((r) => r.data.data),
   getSettings: () => api.get('/admin/settings').then((r) => r.data.data),
   updateSettings: (settings) => api.put('/admin/settings', { settings }).then((r) => r.data.data),
 };

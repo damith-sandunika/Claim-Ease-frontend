@@ -4,6 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -36,6 +37,12 @@ axiosInstance.interceptors.response.use(
 );
 
 export function getErrorMessage(error, fallback = 'Something went wrong') {
+  if (error?.code === 'ECONNABORTED') {
+    return 'Request timed out. Please check your internet connection and try again.';
+  }
+  if (!error?.response && error?.request) {
+    return 'Unable to reach the server. Please check your network connection.';
+  }
   const data = error?.response?.data;
   if (data?.errors && typeof data.errors === 'object') {
     const firstErr = Object.values(data.errors)[0];
