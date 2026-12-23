@@ -260,40 +260,43 @@ export default function OfficerClaimReviewPage() {
         }
       />
 
-      {/* Interactive Linked 7-Step Navigation Bar */}
-      <div className="rounded-lg bg-white border border-slate-200/90 shadow-xs p-2.5 overflow-x-auto custom-scrollbar">
-        <div className="flex items-center gap-1.5 min-w-max">
-          {STEPS.map((step) => {
+      {/* Interactive Linked 7-Step Icon-Only Navigation Bar (Centered) */}
+      <div className="rounded-lg bg-white border border-slate-200/90 shadow-xs px-4 py-3">
+        <div className="flex items-center justify-center flex-wrap gap-y-2">
+          {STEPS.map((step, idx) => {
             const Icon = step.icon;
             const active = step.key === activeStepKey;
             const done = stepDone[step.key];
             return (
-              <button
-                key={step.key}
-                type="button"
-                onClick={() => goToStep(step.key)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  active
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : done
-                    ? 'bg-emerald-50/80 text-emerald-800 border border-emerald-200 hover:bg-emerald-100/70'
-                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <span
-                  className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center ${
+              <div key={step.key} className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => goToStep(step.key)}
+                  title={`${step.num}. ${step.label}`}
+                  aria-label={`${step.num}. ${step.label}`}
+                  className={`relative flex items-center justify-center w-11 h-11 rounded-lg transition-all cursor-pointer ${
                     active
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-200 scale-105'
                       : done
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-200 text-slate-600'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-slate-50 text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-700'
                   }`}
                 >
-                  {done && !active ? '✓' : step.num}
-                </span>
-                <Icon className="w-3.5 h-3.5" />
-                <span>{step.label}</span>
-              </button>
+                  <Icon className="w-5 h-5" />
+                  {done && !active && (
+                    <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center">
+                      <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                    </span>
+                  )}
+                </button>
+                {idx < STEPS.length - 1 && (
+                  <div
+                    className={`w-4 sm:w-8 h-0.5 mx-1 sm:mx-1.5 rounded-full transition-colors ${
+                      done ? 'bg-emerald-300' : 'bg-slate-200'
+                    }`}
+                  />
+                )}
+              </div>
             );
           })}
         </div>
