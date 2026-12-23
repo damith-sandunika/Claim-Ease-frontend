@@ -84,7 +84,7 @@ export default function SystemSettingsPage({ category = 'GENERAL' }) {
       />
 
       <form onSubmit={handleSave}>
-        <Card title={meta.title} subtitle={meta.subtitle}>
+        <Card>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {groupItems.map((s) => {
               const val = values[s.settingKey] ?? '';
