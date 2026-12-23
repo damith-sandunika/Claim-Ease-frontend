@@ -11,7 +11,7 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-1.5 font-bold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
+    'inline-flex items-center justify-center gap-1.5 font-bold rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]';
   const variants = {
     primary: 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm hover:shadow-md focus:ring-blue-500',
     secondary: 'bg-white/90 text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-xs focus:ring-slate-300',
@@ -43,17 +43,17 @@ export function Button({
 
 export function Card({ children, className = '', title, subtitle, action, noPadding = false }) {
   return (
-    <div className={`rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-sm overflow-hidden ${className}`}>
+    <div className={`rounded-lg bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-xs overflow-hidden ${className}`}>
       {(title || action) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 bg-slate-50/60">
           <div className="min-w-0">
-            {title && <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">{title}</h2>}
+            {title && <h2 className="text-sm sm:text-[15px] font-extrabold text-slate-900 tracking-tight truncate">{title}</h2>}
             {subtitle && <p className="text-[11px] sm:text-xs font-medium text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </div>
       )}
-      <div className={noPadding ? '' : 'p-4 sm:p-6'}>{children}</div>
+      <div className={noPadding ? '' : 'p-4 sm:p-5'}>{children}</div>
     </div>
   );
 }
@@ -68,11 +68,11 @@ export function StatCard({ label, value, subtext, icon: Icon, accent = 'indigo' 
     sky: 'from-sky-500 to-blue-600',
   };
   return (
-    <div className="group relative overflow-hidden rounded-xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all duration-200">
+    <div className="group relative overflow-hidden rounded-lg bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all duration-200">
       <div className="p-3.5 sm:p-4 flex items-center gap-3">
         {Icon && (
           <div
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-gradient-to-br ${
               gradients[accent] || gradients.indigo
             } flex items-center justify-center shadow-xs shrink-0`}
           >
@@ -96,14 +96,14 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-xl' })
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-200">
       <div
-        className={`w-full ${maxWidth} bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/80 max-h-[90vh] flex flex-col animate-in zoom-in duration-200`}
+        className={`w-full ${maxWidth} bg-white/95 backdrop-blur-xl rounded-lg shadow-2xl border border-slate-200/80 max-h-[90vh] flex flex-col animate-in zoom-in duration-200`}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/60 rounded-t-2xl">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/70 rounded-t-lg">
           <h3 className="text-sm sm:text-base font-extrabold text-slate-900">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 cursor-pointer"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -125,10 +125,10 @@ export function Spinner({ text = 'Loading...' }) {
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-4">
+    <div className="flex flex-col items-center justify-center text-center py-10 px-4">
       {Icon && (
-        <div className="p-4 rounded-2xl bg-slate-100/80 text-slate-400 mb-3">
-          <Icon className="h-8 w-8" />
+        <div className="p-3.5 rounded-lg bg-slate-100/80 text-slate-400 mb-3">
+          <Icon className="h-7 w-7" />
         </div>
       )}
       <h3 className="text-sm font-extrabold text-slate-800">{title}</h3>

@@ -32,10 +32,12 @@ const NAV_BY_ROLE = {
     { to: '/garage/requests', label: 'Estimate Requests', icon: Wrench },
   ],
   CLAIMS_OFFICER: [
+    { to: '/system-dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/officer/queue', label: 'Claims Queue', icon: ClipboardList },
     { to: '/manager/approvals', label: 'My Approvals', icon: CheckSquare },
   ],
   CLAIMS_MANAGER: [
+    { to: '/system-dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/manager/approvals', label: 'Approval Queue', icon: CheckSquare },
     { to: '/manager/suspicious', label: 'Suspicious Claims', icon: AlertTriangle },
     { to: '/officer/queue', label: 'All Claims', icon: ClipboardList },
@@ -43,6 +45,7 @@ const NAV_BY_ROLE = {
     { to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
   ],
   ADMIN: [
+    { to: '/system-dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/admin/users', label: 'Users & Staff', icon: Users },
     { to: '/admin/policies', label: 'Policies', icon: Car },
     { to: '/admin/garages', label: 'Approved Garages', icon: Wrench },

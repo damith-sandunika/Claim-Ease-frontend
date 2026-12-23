@@ -205,7 +205,7 @@ export default function OfficerClaimReviewPage() {
               return (
                 <div
                   key={est.id}
-                  className={`p-4 rounded-2xl border flex flex-col justify-between ${
+                  className={`p-4 rounded-lg border flex flex-col justify-between ${
                     est.status === 'SELECTED'
                       ? 'border-emerald-400 bg-emerald-50/40'
                       : isLowest

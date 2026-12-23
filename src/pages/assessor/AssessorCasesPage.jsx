@@ -112,7 +112,7 @@ export default function AssessorCasesPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cases.map((c) => (
-              <div key={c.id} className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-colors space-y-3">
+              <div key={c.id} className="p-4 rounded-lg border border-slate-200 bg-white hover:border-blue-300 transition-colors space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="text-base font-bold text-slate-900">{c.claimNumber}</h3>

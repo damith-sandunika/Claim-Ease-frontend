@@ -57,7 +57,7 @@ export default function SuspiciousClaimsPage() {
         ) : (
           <div className="space-y-3">
             {claims.map((c) => (
-              <div key={c.id} className="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 flex flex-wrap items-center justify-between gap-4">
+              <div key={c.id} className="p-4 rounded-lg border border-rose-200 bg-rose-50/40 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-slate-900">{c.claimNumber}</span>

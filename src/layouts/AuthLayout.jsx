@@ -1,4 +1,5 @@
 import { Award, Bike, Bus, Car, Gauge, Navigation, ShieldCheck, Truck } from 'lucide-react';
+import claimEaseLogo from '../assets/claimease-logo.png';
 
 const FLOATING_VEHICLES = [
   { Icon: Car, size: 30, top: '10%', left: '8%', duration: '18s', delay: '0s', anim: 'ce-drift-right', badge: true },
@@ -52,29 +53,25 @@ export default function AuthLayout({ title, subtitle, children }) {
       </div>
 
       {/* Centered Brand Logo & Title */}
-      <div className="relative z-10 flex flex-col items-center mb-7">
-        <div className="w-24 h-24 mb-4 rounded-[1.75rem] bg-white shadow-[0_12px_35px_rgb(0,0,0,0.08)] p-3 border border-white flex items-center justify-center relative overflow-hidden transition-transform duration-300 hover:scale-105">
-          <div className="absolute inset-0 bg-gradient-to-tr from-indigo-50/80 to-transparent" />
+      <div className="relative z-10 flex flex-col items-center mb-6">
+        <div className="w-20 h-20 mb-3.5 rounded-xl bg-white shadow-md p-2 border border-slate-200/80 flex items-center justify-center relative overflow-hidden transition-transform duration-300 hover:scale-105">
           <img
-            src="/images/claimease-logo.png"
+            src={claimEaseLogo}
             alt="ClaimEase"
-            className="w-full h-full object-contain relative z-10 drop-shadow-sm rounded-xl"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
+            className="w-full h-full object-contain relative z-10"
           />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight text-center drop-shadow-sm">
           ClaimEase
         </h1>
-        <p className="mt-1.5 text-xs font-bold text-indigo-600 tracking-[0.2em] uppercase">
+        <p className="mt-1 text-xs font-bold text-indigo-600 tracking-[0.2em] uppercase">
           Vehicle Insurance Claims
         </p>
       </div>
 
       {/* Centered Glassmorphism Card */}
-      <div className="relative z-10 w-full max-w-[430px] px-7 py-8 sm:px-8 bg-white/85 backdrop-blur-2xl shadow-[0_20px_50px_rgba(8,112,184,0.08)] border border-white/70 ring-1 ring-slate-200/60 rounded-[2rem]">
-        <div className="absolute inset-0 bg-gradient-to-b from-white/60 to-transparent rounded-[2rem] pointer-events-none" />
+      <div className="relative z-10 w-full max-w-[430px] px-6 py-7 sm:px-8 bg-white/90 backdrop-blur-2xl shadow-[0_20px_50px_rgba(8,112,184,0.08)] border border-white/80 ring-1 ring-slate-200/70 rounded-xl">
+        <div className="absolute inset-0 bg-gradient-to-b from-white/60 to-transparent rounded-xl pointer-events-none" />
         <div className="relative z-10">
           <div className="mb-6 text-center">
             <h2 className="text-xl font-black text-slate-800 tracking-tight">{title}</h2>

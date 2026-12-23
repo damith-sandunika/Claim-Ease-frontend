@@ -1,7 +1,7 @@
 import { useField } from 'formik';
 
 const inputBase =
-  'w-full rounded-xl border px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-all duration-200 shadow-xs';
+  'w-full rounded-lg border px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-all duration-200 shadow-xs';
 
 export function FormInput({ label, helper, ...props }) {
   const [field, meta] = useField(props);

@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { ChevronRight, ShieldCheck, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
+import claimEaseLogo from '../../assets/claimease-logo.png';
 
 export default function SidebarContent({
   user,
@@ -12,26 +13,23 @@ export default function SidebarContent({
   const roleLabel = user?.role ? user.role.replaceAll('_', ' ') : 'Portal';
 
   return (
-    <div className="flex flex-col h-full relative bg-white/85 backdrop-blur-xl border-r border-slate-200/70">
+    <div className="flex flex-col h-full relative bg-white/90 backdrop-blur-xl border-r border-slate-200/80">
       {/* Brand header */}
       <div
         onClick={onToggleCollapse}
-        className={`relative flex flex-col items-center text-center border-b border-slate-100/80 bg-slate-50/60 hover:bg-slate-100/60 cursor-pointer transition-colors ${
+        className={`relative flex flex-col items-center text-center border-b border-slate-100 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer transition-colors ${
           collapsed ? 'py-4 px-2' : 'py-5 px-4'
         }`}
       >
         <div
-          className={`rounded-xl bg-white flex items-center justify-center shadow-lg shadow-blue-500/15 ring-2 ring-white transition-all duration-300 overflow-hidden ${
+          className={`rounded-lg bg-white flex items-center justify-center shadow-sm border border-slate-200/80 transition-all duration-300 overflow-hidden p-1.5 ${
             collapsed ? 'w-11 h-11' : 'w-14 h-14 mb-2.5'
           }`}
         >
           <img
-            src="/images/claimease-logo.png"
-            alt="ClaimEase Logo"
-            className={`${collapsed ? 'w-8 h-8' : 'w-11 h-11'} object-contain`}
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
+            src={claimEaseLogo}
+            alt="ClaimEase"
+            className="w-full h-full object-contain"
           />
         </div>
         {!collapsed && (
@@ -39,7 +37,7 @@ export default function SidebarContent({
             <h1 className="text-sm font-black text-slate-900 tracking-tight leading-tight">
               ClaimEase
             </h1>
-            <span className="mt-1 text-[9px] font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+            <span className="mt-1 text-[9px] font-extrabold text-blue-600 uppercase tracking-widest bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
               {roleLabel}
             </span>
           </>
@@ -60,7 +58,7 @@ export default function SidebarContent({
 
       {/* Navigation */}
       <nav
-        className={`flex-1 py-4 overflow-y-auto custom-scrollbar ${
+        className={`flex-1 py-3.5 overflow-y-auto custom-scrollbar ${
           collapsed ? 'px-2 space-y-1.5' : 'px-3 space-y-1'
         }`}
       >
@@ -73,11 +71,11 @@ export default function SidebarContent({
               onClick={onNavigate}
               title={collapsed ? item.label : undefined}
               className={({ isActive }) =>
-                `group relative flex items-center rounded-xl transition-all duration-200 font-semibold ${
+                `group relative flex items-center rounded-lg transition-all duration-200 font-semibold ${
                   collapsed ? 'w-11 h-11 mx-auto justify-center' : 'gap-3 px-3 py-2.5 text-[13px]'
                 } ${
                   isActive
-                    ? 'bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100/80'
+                    ? 'bg-blue-50 text-blue-700 shadow-xs ring-1 ring-blue-100'
                     : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900'
                 }`
               }
@@ -99,7 +97,7 @@ export default function SidebarContent({
       </nav>
 
       {/* Footer */}
-      <div className="px-4 py-3 mt-auto border-t border-slate-100/80 text-center bg-white/50">
+      <div className="px-4 py-3 mt-auto border-t border-slate-100 text-center bg-white/60">
         {!collapsed ? (
           <div>
             <p className="text-[10px] font-extrabold text-blue-600 tracking-widest uppercase">
@@ -113,7 +111,7 @@ export default function SidebarContent({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="p-2 w-10 h-10 bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg flex items-center justify-center transition-all mx-auto cursor-pointer"
+            className="p-2 w-10 h-10 bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-md flex items-center justify-center transition-all mx-auto cursor-pointer"
             title="Expand Sidebar"
           >
             <ChevronRight className="w-4 h-4" />

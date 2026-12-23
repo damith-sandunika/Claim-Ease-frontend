@@ -27,6 +27,7 @@ import OfficerClaimReviewPage from '../pages/officer/OfficerClaimReviewPage';
 import ManagerApprovalsPage from '../pages/manager/ManagerApprovalsPage';
 import SuspiciousClaimsPage from '../pages/manager/SuspiciousClaimsPage';
 import ManagerAnalyticsPage from '../pages/manager/ManagerAnalyticsPage';
+import SystemDashboardPage from '../pages/dashboard/SystemDashboardPage';
 
 import ManageUsersPage from '../pages/admin/ManageUsersPage';
 import ManagePoliciesPage from '../pages/admin/ManagePoliciesPage';
@@ -73,6 +74,7 @@ export default function AppRoutes() {
 
           {/* Claims Officer / Manager / Admin shared review */}
           <Route element={<RoleRoute allowedRoles={[ROLES.CLAIMS_OFFICER, ROLES.CLAIMS_MANAGER, ROLES.ADMIN]} />}>
+            <Route path="/system-dashboard" element={<SystemDashboardPage />} />
             <Route path="/officer/queue" element={<OfficerQueuePage />} />
             <Route path="/officer/claims/:id" element={<OfficerClaimReviewPage />} />
             <Route path="/manager/approvals" element={<ManagerApprovalsPage />} />

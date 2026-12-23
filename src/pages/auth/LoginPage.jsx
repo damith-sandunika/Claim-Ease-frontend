@@ -54,7 +54,7 @@ export default function LoginPage() {
                     touched.email && errors.email
                       ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
                       : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/15'
-                  } rounded-xl bg-white/80 hover:bg-white focus:bg-white focus:ring-4 text-sm font-semibold text-slate-900 transition-all duration-200 outline-none shadow-sm`}
+                  } rounded-lg bg-white/80 hover:bg-white focus:bg-white focus:ring-4 text-sm font-semibold text-slate-900 transition-all duration-200 outline-none shadow-sm`}
                 />
               </div>
               {touched.email && errors.email && (
@@ -83,7 +83,7 @@ export default function LoginPage() {
                     touched.password && errors.password
                       ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
                       : 'border-slate-200 focus:border-indigo-600 focus:ring-indigo-600/15'
-                  } rounded-xl bg-white/80 hover:bg-white focus:bg-white focus:ring-4 text-sm font-semibold text-slate-900 transition-all duration-200 outline-none shadow-sm`}
+                  } rounded-lg bg-white/80 hover:bg-white focus:bg-white focus:ring-4 text-sm font-semibold text-slate-900 transition-all duration-200 outline-none shadow-sm`}
                 />
                 <button
                   type="button"

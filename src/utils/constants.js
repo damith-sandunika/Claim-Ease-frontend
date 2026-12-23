@@ -11,9 +11,9 @@ export const ROLE_HOME = {
   POLICYHOLDER: '/dashboard',
   ASSESSOR: '/assessor/cases',
   GARAGE: '/garage/requests',
-  CLAIMS_OFFICER: '/officer/queue',
-  CLAIMS_MANAGER: '/manager/approvals',
-  ADMIN: '/admin/users',
+  CLAIMS_OFFICER: '/system-dashboard',
+  CLAIMS_MANAGER: '/system-dashboard',
+  ADMIN: '/system-dashboard',
 };
 
 export const VEHICLE_TYPES = [

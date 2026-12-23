@@ -26,7 +26,7 @@ export default function NotificationBell() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-16 sm:top-auto sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200/80 z-50 overflow-hidden animate-in fade-in zoom-in duration-200">
+          <div className="fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-16 sm:top-auto sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-lg shadow-2xl border border-slate-200/80 z-50 overflow-hidden animate-in fade-in zoom-in duration-200">
             <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">Notifications</span>
               {unreadCount > 0 && (

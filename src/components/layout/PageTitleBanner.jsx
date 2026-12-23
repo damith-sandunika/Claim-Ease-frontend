@@ -27,9 +27,9 @@ export default function PageTitleBanner({ title, subtitle, actions, backHref = n
 
   return (
     <div className="mb-4 sm:mb-5 relative z-20 w-full">
-      <div className="bg-white rounded-xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-sm border border-slate-200/90 relative flex items-center justify-between gap-3 overflow-hidden">
+      <div className="bg-white rounded-lg px-4 py-3 sm:px-5 sm:py-3.5 shadow-xs border border-slate-200/90 relative flex items-center justify-between gap-3 overflow-hidden">
         {/* Signature diagonal blue diamond ribbons */}
-        <div className="absolute inset-0 overflow-hidden rounded-xl pointer-events-none">
+        <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-blue-50/80 to-transparent" />
           <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center opacity-50">
             <div className="w-20 h-20 bg-blue-100/60 rotate-45 translate-x-10 rounded-lg" />

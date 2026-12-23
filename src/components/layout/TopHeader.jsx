@@ -75,7 +75,7 @@ export default function TopHeader({
           {dropdownOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setDropdownOpen(false)} />
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl shadow-xl border border-slate-200/80 bg-white/95 backdrop-blur-xl py-2 z-50 animate-in fade-in zoom-in duration-200">
+              <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-xl border border-slate-200/80 bg-white/95 backdrop-blur-xl py-2 z-50 animate-in fade-in zoom-in duration-200">
                 <div className="px-4 py-2.5 border-b border-slate-100">
                   <p className="text-xs font-extrabold text-slate-800 truncate">{user?.fullName}</p>
                   <p className="text-[11px] text-slate-400 truncate mt-0.5">{user?.email}</p>
