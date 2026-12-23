@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { UserPlus } from 'lucide-react';
+import { Mail, MapPin, Phone, UserCheck, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi, masterDataApi, policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
-import { Button, Card, Spinner } from '../../components/common/UI';
+import { Button, Card, Modal, Spinner } from '../../components/common/UI';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
-import { policySchema } from '../../validations/schemas';
+import { policySchema, registerSchema } from '../../validations/schemas';
 import { POLICY_STATUSES } from '../../utils/constants';
 
 const FUEL_TYPES = ['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC', 'OTHER'];
@@ -22,6 +22,7 @@ export default function PolicyFormPage() {
   const [coverTypes, setCoverTypes] = useState([]);
   const [policyholders, setPolicyholders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [createHolderOpen, setCreateHolderOpen] = useState(false);
 
   useEffect(() => {
     const reqs = [
@@ -40,11 +41,6 @@ export default function PolicyFormPage() {
           setInitial({
             policyNumber: p.policyNumber || '',
             policyholderId: p.policyholderId ? String(p.policyholderId) : '',
-            holderName: p.holderName || '',
-            holderNic: p.holderNic || '',
-            holderPhone: p.holderPhone || '',
-            holderEmail: p.holderEmail || '',
-            holderAddress: p.holderAddress || '',
             vehicleRegNo: p.vehicleRegNo || '',
             vehicleType: p.vehicleType || vTypes?.[0]?.code || '',
             vehicleMake: p.vehicleMake || '',
@@ -76,11 +72,6 @@ export default function PolicyFormPage() {
   const defaultValues = initial || {
     policyNumber: `POL-2026-${Math.floor(100000 + Math.random() * 900000)}`,
     policyholderId: '',
-    holderName: '',
-    holderNic: '',
-    holderPhone: '',
-    holderEmail: '',
-    holderAddress: '',
     vehicleRegNo: '',
     vehicleType: vehicleTypes[0]?.code || '',
     vehicleMake: '',
@@ -106,7 +97,7 @@ export default function PolicyFormPage() {
     <div className="space-y-5 w-full">
       <PageTitleBanner
         title={isEdit ? `Edit Policy — ${defaultValues.policyNumber}` : 'Create Vehicle Policy'}
-        subtitle="Complete Sri Lankan motor insurance policy details: Policyholder, RMV Vehicle Specs, Coverage & Premium"
+        subtitle="Select or quick-create a Policyholder, then enter RMV Vehicle Specs, Coverage & Premium"
         backHref="/admin/policies"
       />
 
@@ -118,7 +109,7 @@ export default function PolicyFormPage() {
           try {
             const payload = {
               ...values,
-              policyholderId: values.policyholderId ? Number(values.policyholderId) : null,
+              policyholderId: Number(values.policyholderId),
               vehicleYear: Number(values.vehicleYear),
               engineCapacityCc: values.engineCapacityCc ? Number(values.engineCapacityCc) : null,
               coverAmount: Number(values.coverAmount),
@@ -141,125 +132,184 @@ export default function PolicyFormPage() {
           }
         }}
       >
-        {({ values, setFieldValue, isSubmitting }) => (
-          <Form className="space-y-5 w-full">
-            {/* Section 1: Policyholder Details */}
-            <Card
-              title="1. Policyholder & Account Linking"
-              subtitle="Select an existing registered policyholder to auto-fill or create a new one"
-              action={
-                <Link to="/admin/policyholders/new?returnTo=/admin/policies/new">
-                  <Button variant="secondary" size="sm">
-                    <UserPlus className="w-3.5 h-3.5" /> New Policyholder
-                  </Button>
-                </Link>
-              }
-            >
-              {policyholders.length === 0 && (
-                <div className="mb-4 p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-semibold text-amber-900">
-                    No registered policyholders found in the system yet. Create a policyholder account first or enter holder details manually below.
-                  </p>
-                  <Link to="/admin/policyholders/new?returnTo=/admin/policies/new">
-                    <Button size="sm">
-                      <UserPlus className="w-3.5 h-3.5" /> Create Policyholder
+        {({ values, setFieldValue, isSubmitting }) => {
+          const selectedHolder = policyholders.find((h) => String(h.id) === String(values.policyholderId));
+          return (
+            <>
+              <Form className="space-y-5 w-full">
+                {/* Section 1: Policyholder Selection (Details pulled directly from Policyholder) */}
+                <Card
+                  title="1. Policyholder Selection"
+                  subtitle="Pick an existing policyholder or quick-create one right here — their contact details are linked automatically"
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => setCreateHolderOpen(true)}>
+                      <UserPlus className="w-3.5 h-3.5" /> Quick Create Policyholder
                     </Button>
-                  </Link>
-                </div>
-              )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <FormInput label="Policy Number" name="policyNumber" disabled={isEdit} />
-                <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                    Link Registered Policyholder (Optional)
-                  </label>
-                  <select
-                    value={values.policyholderId}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFieldValue('policyholderId', val);
-                      const found = policyholders.find((h) => String(h.id) === val);
-                      if (found) {
-                        setFieldValue('holderName', found.fullName || '');
-                        setFieldValue('holderNic', found.nicNumber || '');
-                        setFieldValue('holderPhone', found.phone || '');
-                        setFieldValue('holderEmail', found.email || '');
-                      }
-                    }}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none"
-                  >
-                    <option value="">-- Manual / Link later by NIC --</option>
-                    {policyholders.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.fullName} ({h.nicNumber || h.email})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <FormInput label="Policyholder Full Name" name="holderName" placeholder="Kamal Fernando" />
-                <FormInput label="NIC / Business Reg No" name="holderNic" placeholder="199212345678" />
-                <FormInput label="Phone Number" name="holderPhone" placeholder="+94771234567" />
-                <FormInput label="Email Address" name="holderEmail" type="email" placeholder="kamal@example.com" />
-                <div className="sm:col-span-2">
-                  <FormInput label="Residential / Mailing Address" name="holderAddress" placeholder="No. 24, Galle Road, Colombo 03" />
-                </div>
-              </div>
-            </Card>
+                  }
+                >
+                  {policyholders.length === 0 && (
+                    <div className="mb-4 p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xs font-semibold text-amber-900">
+                        No policyholders exist in the system yet. Create one now to assign this policy.
+                      </p>
+                      <Button size="sm" onClick={() => setCreateHolderOpen(true)}>
+                        <UserPlus className="w-3.5 h-3.5" /> Create Policyholder
+                      </Button>
+                    </div>
+                  )}
 
-            {/* Section 2: Vehicle Details (RMV / CR Book) */}
-            <Card title="2. Vehicle Details (RMV / CR Book)" subtitle="Registration, chassis, engine, fuel, and technical specifications">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <FormInput label="Vehicle Registration No" name="vehicleRegNo" placeholder="WP CAB-1234" />
-                <FormSelect label="Vehicle Type" name="vehicleType">
-                  {vehicleTypes.map((v) => <option key={v.id} value={v.code}>{v.name}</option>)}
-                </FormSelect>
-                <FormInput label="Make / Manufacturer" name="vehicleMake" placeholder="Toyota" />
-                <FormInput label="Model" name="vehicleModel" placeholder="Axio Hybrid" />
-                <FormInput label="Year of Manufacture" name="vehicleYear" type="number" />
-                <FormInput label="Chassis Number" name="chassisNumber" placeholder="NKE165-7012345" />
-                <FormInput label="Engine Number" name="engineNumber" placeholder="1NZ-FE-884120" />
-                <FormInput label="Vehicle Color" name="vehicleColor" placeholder="Pearl White" />
-                <FormSelect label="Fuel Type" name="fuelType">
-                  {FUEL_TYPES.map((f) => <option key={f} value={f}>{f}</option>)}
-                </FormSelect>
-                <FormInput label="Engine Capacity (CC)" name="engineCapacityCc" type="number" placeholder="1500" />
-              </div>
-            </Card>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <FormInput label="Policy Number" name="policyNumber" disabled={isEdit} />
+                    <div className="sm:col-span-2">
+                      <FormSelect label="Select Policyholder" name="policyholderId">
+                        <option value="">-- Choose a registered policyholder --</option>
+                        {policyholders.map((h) => (
+                          <option key={h.id} value={h.id}>
+                            {h.fullName} — NIC: {h.nicNumber || 'N/A'} ({h.phone})
+                          </option>
+                        ))}
+                      </FormSelect>
+                    </div>
+                  </div>
 
-            {/* Section 3: Coverage, Premium & Validity */}
-            <Card title="3. Coverage, Premium & Validity Period" subtitle="Sum insured (Rs.), excess, annual premium, NCB %, and endorsements">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <FormSelect label="Cover Type" name="coverType">
-                  {coverTypes.map((c) => <option key={c.id} value={c.code}>{c.name}</option>)}
-                </FormSelect>
-                <FormInput label="Sum Insured / Cover Limit (Rs.)" name="coverAmount" type="number" />
-                <FormInput label="Policy Excess / Deductible (Rs.)" name="excessAmount" type="number" />
-                <FormInput label="Annual Premium (Rs.)" name="annualPremium" type="number" placeholder="95000" />
-                <FormInput label="No Claim Bonus — NCB (%)" name="noClaimBonusPercent" type="number" placeholder="20" />
-                <FormInput label="Valid From (Start Date)" name="startDate" type="date" />
-                <FormInput label="Valid To (Expiry Date)" name="endDate" type="date" />
-                <FormSelect label="Policy Status" name="status">
-                  {POLICY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </FormSelect>
-                <div className="sm:col-span-2 lg:col-span-4">
-                  <FormTextarea
-                    label="Special Conditions / Endorsements (Optional)"
-                    name="specialConditions"
-                    rows={2}
-                    placeholder="e.g., Includes Windscreen Cover (Rs. 150,000), Natural Disaster / Flood Cover, SRCC & Terrorism..."
-                  />
-                </div>
-              </div>
+                  {/* Auto-populated read-only policyholder details preview */}
+                  {selectedHolder && (
+                    <div className="mt-4 p-4 rounded-lg bg-blue-50/60 border border-blue-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                      <div className="flex items-start gap-2">
+                        <UserCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">Policyholder & NIC</span>
+                          <strong className="text-slate-900 block">{selectedHolder.fullName}</strong>
+                          <span className="font-mono text-slate-600">{selectedHolder.nicNumber || '—'}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Phone className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">Phone</span>
+                          <strong className="text-slate-900">{selectedHolder.phone || '—'}</strong>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Mail className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">Email</span>
+                          <strong className="text-slate-900 break-all">{selectedHolder.email || '—'}</strong>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">Address</span>
+                          <strong className="text-slate-900">{selectedHolder.address || 'Not provided'}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </Card>
 
-              <div className="flex justify-end gap-2.5 pt-5 mt-5 border-t border-slate-100">
-                <Button variant="secondary" onClick={() => navigate('/admin/policies')}>Cancel</Button>
-                <Button type="submit" loading={isSubmitting} size="lg">
-                  {isEdit ? 'Save Policy Changes' : 'Create Policy'}
-                </Button>
-              </div>
-            </Card>
-          </Form>
-        )}
+                {/* Section 2: Vehicle Details (RMV / CR Book) */}
+                <Card title="2. Vehicle Details (RMV / CR Book)" subtitle="Registration, chassis, engine, fuel, and technical specifications">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <FormInput label="Vehicle Registration No" name="vehicleRegNo" placeholder="WP CAB-1234" />
+                    <FormSelect label="Vehicle Type" name="vehicleType">
+                      {vehicleTypes.map((v) => <option key={v.id} value={v.code}>{v.name}</option>)}
+                    </FormSelect>
+                    <FormInput label="Make / Manufacturer" name="vehicleMake" placeholder="Toyota" />
+                    <FormInput label="Model" name="vehicleModel" placeholder="Axio Hybrid" />
+                    <FormInput label="Year of Manufacture" name="vehicleYear" type="number" />
+                    <FormInput label="Chassis Number" name="chassisNumber" placeholder="NKE165-7012345" />
+                    <FormInput label="Engine Number" name="engineNumber" placeholder="1NZ-FE-884120" />
+                    <FormInput label="Vehicle Color" name="vehicleColor" placeholder="Pearl White" />
+                    <FormSelect label="Fuel Type" name="fuelType">
+                      {FUEL_TYPES.map((f) => <option key={f} value={f}>{f}</option>)}
+                    </FormSelect>
+                    <FormInput label="Engine Capacity (CC)" name="engineCapacityCc" type="number" placeholder="1500" />
+                  </div>
+                </Card>
+
+                {/* Section 3: Coverage, Premium & Validity */}
+                <Card title="3. Coverage, Premium & Validity Period" subtitle="Sum insured (Rs.), excess, annual premium, NCB %, and endorsements">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <FormSelect label="Cover Type" name="coverType">
+                      {coverTypes.map((c) => <option key={c.id} value={c.code}>{c.name}</option>)}
+                    </FormSelect>
+                    <FormInput label="Sum Insured / Cover Limit (Rs.)" name="coverAmount" type="number" />
+                    <FormInput label="Policy Excess / Deductible (Rs.)" name="excessAmount" type="number" />
+                    <FormInput label="Annual Premium (Rs.)" name="annualPremium" type="number" placeholder="95000" />
+                    <FormInput label="No Claim Bonus — NCB (%)" name="noClaimBonusPercent" type="number" placeholder="20" />
+                    <FormInput label="Valid From (Start Date)" name="startDate" type="date" />
+                    <FormInput label="Valid To (Expiry Date)" name="endDate" type="date" />
+                    <FormSelect label="Policy Status" name="status">
+                      {POLICY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </FormSelect>
+                    <div className="sm:col-span-2 lg:col-span-4">
+                      <FormTextarea
+                        label="Special Conditions / Endorsements (Optional)"
+                        name="specialConditions"
+                        rows={2}
+                        placeholder="e.g., Includes Windscreen Cover (Rs. 150,000), Natural Disaster / Flood Cover, SRCC & Terrorism..."
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2.5 pt-5 mt-5 border-t border-slate-100">
+                    <Button variant="secondary" onClick={() => navigate('/admin/policies')}>Cancel</Button>
+                    <Button type="submit" loading={isSubmitting} size="lg">
+                      {isEdit ? 'Save Policy Changes' : 'Create Policy'}
+                    </Button>
+                  </div>
+                </Card>
+              </Form>
+
+              {/* Inline Quick Create Policyholder Popup Modal */}
+              <Modal
+                open={createHolderOpen}
+                onClose={() => setCreateHolderOpen(false)}
+                title="Quick Create Policyholder"
+                maxWidth="max-w-xl"
+              >
+                <Formik
+                  initialValues={{ fullName: '', nicNumber: '', phone: '', email: '', address: '', password: '' }}
+                  validationSchema={registerSchema}
+                  onSubmit={async (holderValues, { setSubmitting }) => {
+                    try {
+                      const created = await adminApi.createUser({ ...holderValues, role: 'POLICYHOLDER' });
+                      const updatedList = await adminApi.listPolicyholders();
+                      setPolicyholders(updatedList || []);
+                      setFieldValue('policyholderId', String(created.id));
+                      toast.success(`Policyholder "${created.fullName}" created and selected!`);
+                      setCreateHolderOpen(false);
+                    } catch (err) {
+                      toast.error(getErrorMessage(err));
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  }}
+                >
+                  {({ isSubmitting: creating }) => (
+                    <Form className="space-y-3.5">
+                      <FormInput label="Policyholder Full Name" name="fullName" placeholder="Kamal Fernando" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <FormInput label="NIC / Business Reg No" name="nicNumber" placeholder="199212345678" />
+                        <FormInput label="Phone Number" name="phone" placeholder="+94771234567" />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <FormInput label="Email Address" name="email" type="email" placeholder="kamal@example.com" />
+                        <FormInput label="Portal Password" name="password" type="password" placeholder="Min 6 characters" />
+                      </div>
+                      <FormInput label="Residential / Mailing Address" name="address" placeholder="No. 24, Galle Road, Colombo 03" />
+                      <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                        <Button variant="secondary" onClick={() => setCreateHolderOpen(false)}>Cancel</Button>
+                        <Button type="submit" loading={creating}>Create & Select Policyholder</Button>
+                      </div>
+                    </Form>
+                  )}
+                </Formik>
+              </Modal>
+            </>
+          );
+        }}
       </Formik>
     </div>
   );
