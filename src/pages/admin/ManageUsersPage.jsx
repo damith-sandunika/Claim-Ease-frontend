@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { Edit3, Eye, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -96,14 +96,15 @@ export default function ManageUsersPage() {
                       </span>
                     </div>
                   </div>
-                  <Button variant="secondary" size="sm" onClick={() => toggleStatus(u)}>
-                    {u.isActive ? 'Disable' : 'Enable'}
-                  </Button>
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    <Link to={`/admin/users/${u.id}`}><Button variant="secondary" size="sm" className="w-full"><Eye className="w-3.5 h-3.5" /> View</Button></Link>
+                    <Link to={`/admin/users/${u.id}/edit`}><Button variant="secondary" size="sm" className="w-full"><Edit3 className="w-3.5 h-3.5" /> Edit</Button></Link>
+                  </div>
                 </div>
               ))}
             </div>
             <div className="hidden md:block">
-              <DataTable headers={['Staff Member', 'Email', 'Phone', 'Role', 'Status', { label: 'Action', align: 'right' }]}>
+              <DataTable headers={['Staff Member', 'Email', 'Phone', 'Role', 'Status', { label: 'Actions', align: 'right' }]}>
                 {staff.map((u) => (
                   <tr key={u.id} className="hover:bg-blue-50/30 transition-colors">
                     <td className="px-5 py-3.5 text-sm font-bold text-slate-900">{u.fullName}</td>
@@ -115,9 +116,15 @@ export default function ManageUsersPage() {
                         {u.isActive ? 'ACTIVE' : 'DISABLED'}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                      <Link to={`/admin/users/${u.id}`}>
+                        <Button variant="secondary" size="sm"><Eye className="w-3.5 h-3.5" /> View</Button>
+                      </Link>
+                      <Link to={`/admin/users/${u.id}/edit`}>
+                        <Button variant="secondary" size="sm"><Edit3 className="w-3.5 h-3.5" /> Edit</Button>
+                      </Link>
                       <Button variant="secondary" size="sm" onClick={() => toggleStatus(u)}>
-                        {u.isActive ? 'Deactivate' : 'Activate'}
+                        {u.isActive ? 'Disable' : 'Enable'}
                       </Button>
                     </td>
                   </tr>

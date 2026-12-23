@@ -32,6 +32,8 @@ import ClaimVoucherPage from '../pages/claims/ClaimVoucherPage';
 
 import ManageUsersPage from '../pages/admin/ManageUsersPage';
 import CreateStaffPage from '../pages/admin/CreateStaffPage';
+import StaffDetailPage from '../pages/admin/StaffDetailPage';
+import EditStaffPage from '../pages/admin/EditStaffPage';
 import ManagePolicyholdersPage from '../pages/admin/ManagePolicyholdersPage';
 import CreatePolicyholderPage from '../pages/admin/CreatePolicyholderPage';
 import PolicyholderDetailPage from '../pages/admin/PolicyholderDetailPage';
@@ -109,6 +111,8 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMIN]} />}>
             <Route path="/admin/users" element={<ManageUsersPage />} />
             <Route path="/admin/users/new" element={<CreateStaffPage />} />
+            <Route path="/admin/users/:id" element={<StaffDetailPage />} />
+            <Route path="/admin/users/:id/edit" element={<EditStaffPage />} />
             <Route path="/admin/policyholders" element={<ManagePolicyholdersPage />} />
             <Route path="/admin/policyholders/new" element={<CreatePolicyholderPage />} />
             <Route path="/admin/policyholders/:id" element={<PolicyholderDetailPage />} />

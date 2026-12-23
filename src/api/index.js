@@ -104,6 +104,8 @@ export const masterDataApi = {
 export const adminApi = {
   listUsers: (role) => api.get('/admin/users', { params: role ? { role } : {} }).then((r) => r.data.data),
   listStaff: (role) => api.get('/admin/users/staff', { params: role ? { role } : {} }).then((r) => r.data.data),
+  getStaffDetail: (id) => api.get(`/admin/users/staff/${id}`).then((r) => r.data.data),
+  updateStaff: (id, payload) => api.put(`/admin/users/staff/${id}`, payload).then((r) => r.data.data),
   listPolicyholders: () => api.get('/admin/users/policyholders').then((r) => r.data.data),
   getPolicyholderDetail: (id) => api.get(`/admin/users/policyholders/${id}`).then((r) => r.data.data),
   createUser: (payload) => api.post('/admin/users', payload).then((r) => r.data.data),
