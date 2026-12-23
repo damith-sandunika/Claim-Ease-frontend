@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom';
-import { ChevronRight, X } from 'lucide-react';
+import { useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import claimEaseLogo from '../../assets/claimease-logo.png';
 
 export default function SidebarContent({
@@ -10,7 +11,23 @@ export default function SidebarContent({
   onNavigate,
   onCloseMobile,
 }) {
+  const location = useLocation();
   const roleLabel = user?.role ? user.role.replaceAll('_', ' ') : 'Portal';
+
+  // Auto-open any parent group whose child matches the active route
+  const [openGroups, setOpenGroups] = useState(() => {
+    const initial = {};
+    navItems.forEach((item) => {
+      if (item.children?.some((c) => location.pathname.startsWith(c.to))) {
+        initial[item.label] = true;
+      }
+    });
+    return initial;
+  });
+
+  const toggleGroup = (label) => {
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
 
   return (
     <div className="flex flex-col h-full relative bg-white/90 backdrop-blur-xl border-r border-slate-200/80">
@@ -64,6 +81,75 @@ export default function SidebarContent({
       >
         {navItems.map((item) => {
           const Icon = item.icon;
+
+          // Expandable group with sub-tabs
+          if (item.children && item.children.length > 0) {
+            const hasActiveChild = item.children.some((c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`));
+            const isOpen = openGroups[item.label] ?? hasActiveChild;
+
+            if (collapsed) {
+              return (
+                <NavLink
+                  key={item.label}
+                  to={item.children[0].to}
+                  onClick={onNavigate}
+                  title={item.label}
+                  className={`group relative flex items-center w-11 h-11 mx-auto justify-center rounded-lg transition-all duration-200 font-semibold ${
+                    hasActiveChild
+                      ? 'bg-blue-50 text-blue-700 shadow-xs ring-1 ring-blue-100'
+                      : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className={`w-[18px] h-[18px] shrink-0 ${hasActiveChild ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-700'}`} />
+                </NavLink>
+              );
+            }
+
+            return (
+              <div key={item.label} className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(item.label)}
+                  className={`w-full group flex items-center gap-3 px-3 py-2.5 text-[13px] rounded-lg transition-all duration-200 font-semibold cursor-pointer ${
+                    hasActiveChild
+                      ? 'bg-blue-50/80 text-blue-700 ring-1 ring-blue-100'
+                      : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className={`w-[18px] h-[18px] shrink-0 ${hasActiveChild ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-700'}`} />
+                  <span className="flex-1 text-left truncate">{item.label}</span>
+                  {isOpen ? (
+                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <div className="ml-4 pl-2.5 border-l border-slate-200/90 space-y-0.5 py-1">
+                    {item.children.map((child) => (
+                      <NavLink
+                        key={child.to}
+                        to={child.to}
+                        onClick={onNavigate}
+                        className={({ isActive }) =>
+                          `flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                            isActive
+                              ? 'bg-blue-600 text-white shadow-xs'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          }`
+                        }
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-current opacity-60 shrink-0" />
+                        <span className="truncate">{child.label}</span>
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          }
+
           return (
             <NavLink
               key={item.to}

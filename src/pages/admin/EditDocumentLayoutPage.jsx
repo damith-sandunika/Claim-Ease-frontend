@@ -110,14 +110,14 @@ const BLOCK_TEMPLATES = {
   }),
 };
 
-export default function EditDocumentLayoutPage() {
-  const { code } = useParams();
+export default function EditDocumentLayoutPage({ layoutCode: propCode }) {
+  const { code: paramCode } = useParams();
+  const code = propCode || paramCode;
   const [layout, setLayout] = useState(null);
   const [blocks, setBlocks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [showMobilePreview, setShowMobilePreview] = useState(false);
 
   const loadLayout = () => {
     setLoading(true);
@@ -214,19 +214,12 @@ export default function EditDocumentLayoutPage() {
   return (
     <div className="space-y-4 w-full">
       <PageTitleBanner
-        title={`Edit Layout: ${layout.name}`}
-        subtitle={`${layout.layoutCode} • ${layout.stageLabel || layout.category} • Edit any text, font size, bold/italic style, alignment, or section`}
-        backHref="/admin/document-layouts"
+        title={layout.name}
+        subtitle={`${layout.stageLabel || layout.category} • Edit any text, font size, bold/italic style, alignment, or section with instant live A4 preview`}
+        hideBack={Boolean(propCode)}
+        backHref="/admin/document-layouts/policy-certificate"
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="xl:hidden"
-              onClick={() => setShowMobilePreview((v) => !v)}
-            >
-              <Eye className="w-3.5 h-3.5" /> {showMobilePreview ? 'Editor' : 'Live Preview'}
-            </Button>
             <Button variant="secondary" size="sm" onClick={handleReset} disabled={resetting}>
               <RotateCcw className="w-3.5 h-3.5" /> {resetting ? 'Resetting...' : 'Reset Default'}
             </Button>
@@ -237,9 +230,9 @@ export default function EditDocumentLayoutPage() {
         }
       />
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT: Block & Typography Studio */}
-        <div className={`xl:col-span-6 space-y-4 ${showMobilePreview ? 'hidden xl:block' : 'block'}`}>
+        <div className="lg:col-span-6 space-y-4">
           {/* Document Page Settings */}
           <div className="bg-white rounded-lg border border-slate-200 shadow-xs p-4 space-y-3">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
@@ -720,16 +713,18 @@ export default function EditDocumentLayoutPage() {
           </div>
         </div>
 
-        {/* RIGHT: Sticky Live A4 Preview */}
-        <div className={`xl:col-span-6 xl:sticky xl:top-20 ${showMobilePreview ? 'block' : 'hidden xl:block'}`}>
+        {/* RIGHT: Always-Visible Sticky Live A4 Preview */}
+        <div className="lg:col-span-6 lg:sticky lg:top-20">
           <div className="bg-slate-200/70 rounded-lg border border-slate-300/80 p-3 sm:p-4">
             <div className="flex items-center justify-between mb-2.5 px-1">
               <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                Live A4 Document Preview (Sample Data)
+                Live A4 Preview
               </span>
-              <span className="text-[11px] font-semibold text-slate-500">Updates in real time</span>
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                Live Sync
+              </span>
             </div>
-            <div className="shadow-lg rounded-md overflow-hidden bg-white max-h-[80vh] overflow-y-auto custom-scrollbar">
+            <div className="shadow-lg rounded-md overflow-hidden bg-white lg:max-h-[80vh] lg:overflow-y-auto custom-scrollbar">
               <DocumentRenderer layout={liveLayout} context={SAMPLE_CONTEXT} tables={SAMPLE_TABLES} compact />
             </div>
           </div>

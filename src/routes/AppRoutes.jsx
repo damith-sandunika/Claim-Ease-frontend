@@ -50,7 +50,6 @@ import EditNotificationTemplatePage from '../pages/admin/EditNotificationTemplat
 import NotificationLogsPage from '../pages/admin/NotificationLogsPage';
 import AuditLogsPage from '../pages/admin/AuditLogsPage';
 import SystemSettingsPage from '../pages/admin/SystemSettingsPage';
-import DocumentLayoutsPage from '../pages/admin/DocumentLayoutsPage';
 import EditDocumentLayoutPage from '../pages/admin/EditDocumentLayoutPage';
 
 function HomeRedirect() {
@@ -134,7 +133,15 @@ export default function AppRoutes() {
             <Route path="/admin/approval-rules" element={<ApprovalRulesPage />} />
             <Route path="/admin/approval-rules/new" element={<ApprovalRuleFormPage />} />
             <Route path="/admin/approval-rules/:id/edit" element={<ApprovalRuleFormPage />} />
-            <Route path="/admin/document-layouts" element={<DocumentLayoutsPage />} />
+            <Route path="/admin/document-layouts" element={<Navigate to="/admin/document-layouts/policy-certificate" replace />} />
+            <Route path="/admin/document-layouts/policy-certificate" element={<EditDocumentLayoutPage layoutCode="POLICY_CERTIFICATE" />} />
+            <Route path="/admin/document-layouts/claim-acknowledgement" element={<EditDocumentLayoutPage layoutCode="CLAIM_ACKNOWLEDGEMENT" />} />
+            <Route path="/admin/document-layouts/assessor-report" element={<EditDocumentLayoutPage layoutCode="ASSESSOR_REPORT" />} />
+            <Route path="/admin/document-layouts/garage-work-order" element={<EditDocumentLayoutPage layoutCode="GARAGE_WORK_ORDER" />} />
+            <Route path="/admin/document-layouts/claim-rejection-letter" element={<EditDocumentLayoutPage layoutCode="CLAIM_REJECTION_LETTER" />} />
+            <Route path="/admin/document-layouts/settlement-voucher" element={<EditDocumentLayoutPage layoutCode="SETTLEMENT_VOUCHER" />} />
+            <Route path="/admin/document-layouts/payment-advice" element={<EditDocumentLayoutPage layoutCode="PAYMENT_ADVICE" />} />
+            <Route path="/admin/document-layouts/audit-dossier" element={<EditDocumentLayoutPage layoutCode="AUDIT_DOSSIER" />} />
             <Route path="/admin/document-layouts/:code/edit" element={<EditDocumentLayoutPage />} />
             <Route path="/admin/notification-templates" element={<NotificationTemplatesPage />} />
             <Route path="/admin/notification-templates/:id/edit" element={<EditNotificationTemplatePage />} />
