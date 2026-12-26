@@ -108,19 +108,24 @@ export default function AppRoutes() {
               <Route path="/garage/claims/:id/final-bill" element={<SubmitFinalBillPage />} />
             </Route>
 
-            {/* Claims Officer / Manager / Admin shared review */}
+            {/* Claims Officer / Manager / Admin shared review & operational directories */}
             <Route element={<RoleRoute allowedRoles={[ROLES.CLAIMS_OFFICER, ROLES.CLAIMS_MANAGER, ROLES.ADMIN]} />}>
               <Route path="/system-dashboard" element={<SystemDashboardPage />} />
               <Route path="/officer/queue" element={<OfficerQueuePage />} />
               <Route path="/officer/claims/:id" element={<OfficerClaimReviewPage />} />
               <Route path="/manager/approvals" element={<ManagerApprovalsPage />} />
+              <Route path="/manager/analytics" element={<ManagerAnalyticsPage />} />
+              <Route path="/admin/policies" element={<ManagePoliciesPage />} />
+              <Route path="/admin/policyholders" element={<ManagePolicyholdersPage />} />
+              <Route path="/admin/policyholders/:id" element={<PolicyholderDetailPage />} />
+              <Route path="/admin/garages" element={<ManageGaragesPage />} />
+              <Route path="/admin/garages/:id" element={<GarageDetailPage />} />
+              <Route path="/admin/notification-logs" element={<NotificationLogsPage />} />
             </Route>
 
             {/* Manager & Admin */}
             <Route element={<RoleRoute allowedRoles={[ROLES.CLAIMS_MANAGER, ROLES.ADMIN]} />}>
               <Route path="/manager/suspicious" element={<SuspiciousClaimsPage />} />
-              <Route path="/manager/analytics" element={<ManagerAnalyticsPage />} />
-              <Route path="/admin/notification-logs" element={<NotificationLogsPage />} />
               <Route path="/admin/audit-logs" element={<AuditLogsPage />} />
             </Route>
 
@@ -130,21 +135,16 @@ export default function AppRoutes() {
               <Route path="/admin/users/new" element={<CreateStaffPage />} />
               <Route path="/admin/users/:id" element={<StaffDetailPage />} />
               <Route path="/admin/users/:id/edit" element={<EditStaffPage />} />
-              <Route path="/admin/policyholders" element={<ManagePolicyholdersPage />} />
               <Route path="/admin/policyholders/new" element={<CreatePolicyholderPage />} />
-              <Route path="/admin/policyholders/:id" element={<PolicyholderDetailPage />} />
               <Route path="/admin/vehicle-types" element={<MasterTypesPage kind="vehicle" />} />
               <Route path="/admin/vehicle-types/new" element={<MasterTypeFormPage kind="vehicle" />} />
               <Route path="/admin/vehicle-types/:id/edit" element={<MasterTypeFormPage kind="vehicle" />} />
               <Route path="/admin/cover-types" element={<MasterTypesPage kind="cover" />} />
               <Route path="/admin/cover-types/new" element={<MasterTypeFormPage kind="cover" />} />
               <Route path="/admin/cover-types/:id/edit" element={<MasterTypeFormPage kind="cover" />} />
-              <Route path="/admin/policies" element={<ManagePoliciesPage />} />
               <Route path="/admin/policies/new" element={<PolicyFormPage />} />
               <Route path="/admin/policies/:id/edit" element={<PolicyFormPage />} />
-              <Route path="/admin/garages" element={<ManageGaragesPage />} />
               <Route path="/admin/garages/new" element={<CreateGaragePage />} />
-              <Route path="/admin/garages/:id" element={<GarageDetailPage />} />
               <Route path="/admin/garages/:id/edit" element={<EditGaragePage />} />
               <Route path="/admin/approval-rules" element={<ApprovalRulesPage />} />
               <Route path="/admin/approval-rules/new" element={<ApprovalRuleFormPage />} />
