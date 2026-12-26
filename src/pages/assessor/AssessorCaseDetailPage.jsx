@@ -173,6 +173,85 @@ export default function AssessorCaseDetailPage() {
         }
       />
 
+      {/* Vehicle Identity & Original Policy Photos Banner (So Field Officer Immediately Recognizes the Vehicle) */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            {claim.policy?.vehiclePhotoUrls?.[0] ? (
+              <img
+                src={claim.policy.vehiclePhotoUrls[0]}
+                alt={claim.policy.vehicleRegNo}
+                className="w-24 h-16 rounded-lg object-cover ring-2 ring-white/25 shadow-md shrink-0 cursor-pointer"
+                onClick={() => setPreviewDoc({ fileUrl: claim.policy.vehiclePhotoUrls[0], fileName: `${claim.policy.vehicleRegNo} Original Photo` })}
+              />
+            ) : (
+              <div className="w-24 h-16 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-[10px] font-bold text-blue-200 text-center px-2 shrink-0">
+                No Baseline Photo
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded bg-blue-500/25 border border-blue-400/40 text-xs font-black tracking-wide">
+                  {claim.policy?.vehicleRegNo}
+                </span>
+                <span className="text-sm sm:text-base font-black truncate">
+                  {claim.policy?.vehicleMake} {claim.policy?.vehicleModel} {claim.policy?.vehicleYear || ''}
+                </span>
+                {claim.policy?.vehicleColor && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-blue-100">
+                    {claim.policy.vehicleColor}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-blue-200/90 mt-1">
+                Policy: <strong>{claim.policy?.policyNumber}</strong> • {claim.policy?.coverType} • Cover: {formatRs(claim.policy?.coverAmount)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {claim.policyholder?.profileImageUrl ? (
+              <img
+                src={claim.policyholder.profileImageUrl}
+                alt={claim.policyholder.fullName}
+                className="w-10 h-10 rounded-full object-cover ring-2 ring-white/25"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-sm font-black text-white">
+                {claim.policyholder?.fullName?.charAt(0)?.toUpperCase() || 'P'}
+              </div>
+            )}
+            <div className="text-xs">
+              <p className="font-bold text-white">{claim.policyholder?.fullName}</p>
+              <p className="text-blue-200">{claim.policyholder?.phone}</p>
+            </div>
+          </div>
+        </div>
+
+        {Object.keys(claim.policy?.baselinePhotosByAngle || {}).length > 0 && (
+          <div className="px-5 py-3 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center gap-3">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              Original Policy Views:
+            </span>
+            {['FRONT', 'REAR', 'LEFT', 'RIGHT'].map((ang) => {
+              const url = claim.policy.baselinePhotosByAngle?.[ang];
+              if (!url) return null;
+              return (
+                <button
+                  key={ang}
+                  type="button"
+                  onClick={() => setPreviewDoc({ fileUrl: url, fileName: `${claim.policy.vehicleRegNo} — ${ang} (Policy Original)` })}
+                  className="flex items-center gap-2 pr-2.5 rounded-lg bg-white border border-slate-200 hover:border-blue-400 overflow-hidden shadow-2xs cursor-pointer transition-colors"
+                >
+                  <img src={url} alt={ang} className="w-14 h-10 object-cover" />
+                  <span className="text-[10px] font-black text-slate-700">{ang}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* Top Row: Accident Location + Vehicle/Customer Info + Site Photos */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card title="Accident Site & Vehicle Info">

@@ -77,8 +77,23 @@ export default function ManagePoliciesPage() {
                   <span className="text-xs text-slate-500">{p.holderNic}</span>
                 </td>
                 <td className="px-5 py-3.5">
-                  <span className="font-semibold text-sm block">{p.vehicleRegNo}</span>
-                  <span className="text-xs text-slate-500">{p.vehicleMake} {p.vehicleModel} ({p.vehicleType})</span>
+                  <div className="flex items-center gap-2.5">
+                    {p.vehiclePhotoUrls?.[0] ? (
+                      <img
+                        src={p.vehiclePhotoUrls[0]}
+                        alt={p.vehicleRegNo}
+                        className="w-12 h-9 rounded object-cover border border-slate-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-12 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-400 shrink-0">
+                        N/A
+                      </div>
+                    )}
+                    <div>
+                      <span className="font-semibold text-sm block">{p.vehicleRegNo}</span>
+                      <span className="text-xs text-slate-500">{p.vehicleMake} {p.vehicleModel} ({p.vehicleType})</span>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-5 py-3.5">
                   <span className="font-bold text-sm block">{formatRs(p.coverAmount)}</span>
