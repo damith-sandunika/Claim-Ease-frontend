@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy as reactLazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_HOME, ROLES } from '../utils/constants';
@@ -6,6 +6,25 @@ import { Spinner } from '../components/common/UI';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import DashboardLayout from '../layouts/DashboardLayout';
+
+// Auto-reload once if a new Azure deployment invalidated a cached lazy chunk hash
+const lazy = (importer) =>
+  reactLazy(() =>
+    importer().catch((err) => {
+      const msg = String(err?.message || err || '');
+      const isChunkError =
+        msg.includes('Failed to fetch dynamically imported module') ||
+        msg.includes('Importing a module script failed') ||
+        msg.includes('Loading chunk');
+      const lastReload = Number(sessionStorage.getItem('ce_chunk_reload_at') || '0');
+      if (isChunkError && Date.now() - lastReload > 10000) {
+        sessionStorage.setItem('ce_chunk_reload_at', String(Date.now()));
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    })
+  );
 
 // Lazy-loaded pages for optimal route-based code splitting
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
