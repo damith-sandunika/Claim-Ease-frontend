@@ -533,52 +533,55 @@ export default function AssessorCaseDetailPage() {
               </Card>
 
               <Card
-                title="4A. Multi-Angle On-Site Damage Photos (Required for AI Inspection)"
-                subtitle="Upload Front, Rear, Left & Right damaged vehicle photos first — AI will compare these against the policy original photos and mark exact damage zones"
+                title="4A. Upload Damaged Vehicle Photos & Inspect with AI"
+                subtitle="Upload Front, Rear, Left & Right damaged photos first, then click Inspect with AI right below to compare against Policy Original photos and mark exact damage zones"
               >
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {['FRONT', 'REAR', 'LEFT', 'RIGHT'].map((angle) => {
-                    const matchedDoc = (claim.documents || []).find(
-                      (d) => isImageDoc(d) && (d.fileName || '').toUpperCase().includes(angle)
-                    );
-                    return (
-                      <div key={angle} className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 flex flex-col justify-between gap-2">
-                        <span className="text-[11px] font-extrabold text-slate-800">{angle} View</span>
-                        {matchedDoc ? (
-                          <img src={matchedDoc.fileUrl} alt={angle} className="w-full h-24 rounded object-cover border border-slate-200" />
-                        ) : (
-                          <div className="h-24 rounded border border-dashed border-slate-300 bg-white flex items-center justify-center text-[10px] text-slate-400">
-                            No {angle} photo
-                          </div>
-                        )}
-                        <label className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold cursor-pointer">
-                          <Upload className="w-3 h-3" /> {matchedDoc ? `Replace ${angle}` : `Upload ${angle}`}
-                          <input
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            disabled={uploading}
-                            onChange={(e) => handleAnglePhotoUpload(angle, e)}
-                          />
-                        </label>
-                      </div>
-                    );
-                  })}
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {['FRONT', 'REAR', 'LEFT', 'RIGHT'].map((angle) => {
+                      const matchedDoc = (claim.documents || []).find(
+                        (d) => isImageDoc(d) && (d.fileName || '').toUpperCase().includes(angle)
+                      );
+                      return (
+                        <div key={angle} className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 flex flex-col justify-between gap-2">
+                          <span className="text-[11px] font-extrabold text-slate-800">{angle} View</span>
+                          {matchedDoc ? (
+                            <img src={matchedDoc.fileUrl} alt={angle} className="w-full h-24 rounded object-cover border border-slate-200" />
+                          ) : (
+                            <div className="h-24 rounded border border-dashed border-slate-300 bg-white flex items-center justify-center text-[10px] text-slate-400">
+                              No {angle} photo
+                            </div>
+                          )}
+                          <label className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold cursor-pointer">
+                            <Upload className="w-3 h-3" /> {matchedDoc ? `Replace ${angle}` : `Upload ${angle}`}
+                            <input
+                              type="file"
+                              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              disabled={uploading}
+                              onChange={(e) => handleAnglePhotoUpload(angle, e)}
+                            />
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <AiAssistantPanel
+                    claimId={id}
+                    mode="damage"
+                    photoCount={(claim.documents || []).filter(isImageDoc).length}
+                    onApplyDamage={(ai) => {
+                      if (ai.damageSeverity) setFieldValue('damageSeverity', ai.damageSeverity);
+                      if (ai.suggestedEstimateRs) setFieldValue('estimatedRepairCost', String(ai.suggestedEstimateRs));
+                      if (ai.recommendation) setFieldValue('recommendation', ai.recommendation);
+                      if (ai.damagedParts) setFieldValue('damagedParts', ai.damagedParts);
+                      if (ai.findingsSummary) setFieldValue('damageDescription', ai.findingsSummary);
+                      toast.success('AI findings applied to inspection form — please review before submitting');
+                    }}
+                  />
                 </div>
               </Card>
-
-              <AiAssistantPanel
-                claimId={id}
-                mode="damage"
-                onApplyDamage={(ai) => {
-                  if (ai.damageSeverity) setFieldValue('damageSeverity', ai.damageSeverity);
-                  if (ai.suggestedEstimateRs) setFieldValue('estimatedRepairCost', String(ai.suggestedEstimateRs));
-                  if (ai.recommendation) setFieldValue('recommendation', ai.recommendation);
-                  if (ai.damagedParts) setFieldValue('damagedParts', ai.damagedParts);
-                  if (ai.findingsSummary) setFieldValue('damageDescription', ai.findingsSummary);
-                  toast.success('AI findings applied to inspection form — please review before submitting');
-                }}
-              />
 
               <Card title="4B. Damage Assessment & Preliminary Valuation">
                 <div className="space-y-4">
