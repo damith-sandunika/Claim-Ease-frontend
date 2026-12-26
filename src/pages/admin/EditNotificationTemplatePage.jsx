@@ -125,10 +125,26 @@ export default function EditNotificationTemplatePage() {
                     </label>
                   }
                 >
-                  <FormTextarea label="SMS Message Body" name="smsBody" rows={5} />
-                  <p className="text-[11px] text-slate-500 mt-2">
-                    Character count: <strong>{values.smsBody.length}</strong> (recommended ≤ 160 for single GSM SMS)
-                  </p>
+                  <FormTextarea label="SMS Message Body" name="smsBody" rows={4} />
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                    <p
+                      className={`text-[11px] font-bold ${
+                        values.smsBody.length > 120
+                          ? 'text-rose-600'
+                          : values.smsBody.length > 105
+                          ? 'text-amber-600'
+                          : 'text-emerald-700'
+                      }`}
+                    >
+                      Character count: <strong>{values.smsBody.length} / 120</strong>{' '}
+                      {values.smsBody.length > 120
+                        ? '(Exceeds 120-char compact SMS limit!)'
+                        : '(Fits cleanly within 120-char single SMS)'}
+                    </p>
+                    <span className="text-[10px] text-slate-400">
+                      Recommended prefix: [Step 1/6], [Step 2/6], [Action Needed] ... -ClaimEase
+                    </span>
+                  </div>
                 </Card>
               ) : (
                 <Card

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { AlertCircle, AlertTriangle, CheckCircle2, FileText, MapPin, Phone, Printer, Upload, User } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, FileText, MapPin, Phone, Plus, Printer, Trash2, Upload, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { claimApi, suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -49,6 +49,16 @@ export default function AssessorCaseDetailPage() {
   const [uploadError, setUploadError] = useState('');
   const [flagOpen, setFlagOpen] = useState(false);
   const [previewDoc, setPreviewDoc] = useState(null);
+  const [damagedItems, setDamagedItems] = useState([]);
+  const [manualPart, setManualPart] = useState({ partName: '', angle: 'FRONT', severity: 'MODERATE', costRs: '' });
+
+  const serializeItems = (items) =>
+    items
+      .map((item, idx) => {
+        const costTxt = item.costRs && Number(item.costRs) > 0 ? ` - Rs. ${Number(item.costRs).toLocaleString('en-LK')}` : '';
+        return `${idx + 1}. [${item.angle}] ${item.partName} (${item.severity})${costTxt}`;
+      })
+      .join(' | ');
 
   const load = useCallback(async () => {
     try {
@@ -572,18 +582,178 @@ export default function AssessorCaseDetailPage() {
                     mode="damage"
                     photoCount={(claim.documents || []).filter(isImageDoc).length}
                     onApplyDamage={(ai) => {
+                      const aiRows =
+                        Array.isArray(ai.damageMarkers) && ai.damageMarkers.length > 0
+                          ? ai.damageMarkers.map((m, idx) => ({
+                              id: `ai_${Date.now()}_${idx}`,
+                              partName: m.label || 'Damaged Part',
+                              angle: (m.angle || 'FRONT').toUpperCase(),
+                              severity: m.severity || ai.damageSeverity || 'MODERATE',
+                              costRs: m.estimatedPartCostRs != null ? String(Math.round(Number(m.estimatedPartCostRs))) : '',
+                              source: 'AI',
+                            }))
+                          : (ai.damagedParts || '')
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean)
+                              .map((name, idx) => ({
+                                id: `ai_${Date.now()}_${idx}`,
+                                partName: name,
+                                angle: 'FRONT',
+                                severity: ai.damageSeverity || 'MODERATE',
+                                costRs: '',
+                                source: 'AI',
+                              }));
+                      const manualRows = damagedItems.filter((x) => x.source === 'MANUAL');
+                      const merged = [...aiRows, ...manualRows];
+                      setDamagedItems(merged);
+                      const sumCost = merged.reduce((s, r) => s + (Number(r.costRs) || 0), 0);
                       if (ai.damageSeverity) setFieldValue('damageSeverity', ai.damageSeverity);
-                      if (ai.suggestedEstimateRs) setFieldValue('estimatedRepairCost', String(ai.suggestedEstimateRs));
+                      if (sumCost > 0) setFieldValue('estimatedRepairCost', String(sumCost));
+                      else if (ai.suggestedEstimateRs) setFieldValue('estimatedRepairCost', String(ai.suggestedEstimateRs));
                       if (ai.recommendation) setFieldValue('recommendation', ai.recommendation);
-                      if (ai.damagedParts) setFieldValue('damagedParts', ai.damagedParts);
+                      setFieldValue('damagedParts', serializeItems(merged) || ai.damagedParts || '');
                       if (ai.findingsSummary) setFieldValue('damageDescription', ai.findingsSummary);
-                      toast.success('AI findings applied to inspection form — please review before submitting');
+                      toast.success(`${aiRows.length} damaged part(s) populated individually — edit or add missed parts below`);
                     }}
                   />
                 </div>
               </Card>
 
-              <Card title="4B. Damage Assessment & Preliminary Valuation">
+              <Card
+                title="4B. Itemized Damaged Parts (AI + Manual Add)"
+                subtitle="Each damaged part is listed separately with its own angle, severity & Rs. estimate — add any missed/internal damage manually"
+              >
+                <div className="space-y-4">
+                  {damagedItems.length === 0 ? (
+                    <div className="p-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
+                      No itemized parts yet. Click "Inspect with AI" → "Auto-Fill Inspection Form" above, or add parts manually below.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {damagedItems.map((item, idx) => (
+                        <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 bg-white">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-extrabold text-slate-900">{item.partName}</p>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">{item.angle}</span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700">{item.severity}</span>
+                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${item.source === 'MANUAL' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'}`}>
+                                  {item.source}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              value={item.costRs}
+                              onChange={(e) => {
+                                const next = damagedItems.map((x) => (x.id === item.id ? { ...x, costRs: e.target.value } : x));
+                                setDamagedItems(next);
+                                setFieldValue('damagedParts', serializeItems(next));
+                                const sum = next.reduce((s, r) => s + (Number(r.costRs) || 0), 0);
+                                if (sum > 0) setFieldValue('estimatedRepairCost', String(sum));
+                              }}
+                              placeholder="Rs. Cost"
+                              className="w-32 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-900"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = damagedItems.filter((x) => x.id !== item.id);
+                                setDamagedItems(next);
+                                setFieldValue('damagedParts', serializeItems(next));
+                                const sum = next.reduce((s, r) => s + (Number(r.costRs) || 0), 0);
+                                if (sum > 0) setFieldValue('estimatedRepairCost', String(sum));
+                              }}
+                              className="p-1.5 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
+                              title="Remove part"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Manual Add Missed Damage Part */}
+                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+                    <p className="text-xs font-extrabold text-slate-800">+ Add Missed / Manual Damage Part</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                      <input
+                        type="text"
+                        value={manualPart.partName}
+                        onChange={(e) => setManualPart((p) => ({ ...p, partName: e.target.value }))}
+                        placeholder="Part name (e.g. Radiator Mount)"
+                        className="lg:col-span-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <select
+                        value={manualPart.angle}
+                        onChange={(e) => setManualPart((p) => ({ ...p, angle: e.target.value }))}
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      >
+                        <option value="FRONT">FRONT</option>
+                        <option value="REAR">REAR</option>
+                        <option value="LEFT">LEFT</option>
+                        <option value="RIGHT">RIGHT</option>
+                        <option value="INTERNAL">INTERNAL</option>
+                      </select>
+                      <select
+                        value={manualPart.severity}
+                        onChange={(e) => setManualPart((p) => ({ ...p, severity: e.target.value }))}
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      >
+                        {DAMAGE_SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                      <input
+                        type="number"
+                        value={manualPart.costRs}
+                        onChange={(e) => setManualPart((p) => ({ ...p, costRs: e.target.value }))}
+                        placeholder="Cost (Rs.)"
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        if (!manualPart.partName.trim()) {
+                          toast.error('Please enter a damaged part name');
+                          return;
+                        }
+                        const next = [
+                          ...damagedItems,
+                          {
+                            id: `manual_${Date.now()}`,
+                            partName: manualPart.partName.trim(),
+                            angle: manualPart.angle,
+                            severity: manualPart.severity,
+                            costRs: manualPart.costRs,
+                            source: 'MANUAL',
+                          },
+                        ];
+                        setDamagedItems(next);
+                        setFieldValue('damagedParts', serializeItems(next));
+                        const sum = next.reduce((s, r) => s + (Number(r.costRs) || 0), 0);
+                        if (sum > 0) setFieldValue('estimatedRepairCost', String(sum));
+                        setManualPart({ partName: '', angle: manualPart.angle, severity: 'MODERATE', costRs: '' });
+                        toast.success('Manual damaged part added');
+                      }}
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Damaged Part
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+
+              <Card title="4C. Overall Damage Assessment & Valuation">
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <FormSelect label="Damage Severity" name="damageSeverity">
