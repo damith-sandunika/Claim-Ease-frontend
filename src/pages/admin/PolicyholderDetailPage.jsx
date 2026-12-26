@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Calendar,
+  Camera,
   Car,
   ClipboardList,
   CreditCard,
@@ -30,6 +31,7 @@ export default function PolicyholderDetailPage() {
   const [holder, setHolder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('vehicles');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     adminApi
@@ -76,8 +78,45 @@ export default function PolicyholderDetailPage() {
         <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 px-5 py-5 sm:px-6 text-white">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-xl font-black text-white shadow-md ring-2 ring-white/20 shrink-0">
-                {holder.fullName?.charAt(0)?.toUpperCase() || 'P'}
+              <div className="relative shrink-0">
+                {holder.profileImageUrl ? (
+                  <img
+                    src={holder.profileImageUrl}
+                    alt={holder.fullName}
+                    className="w-16 h-16 rounded-full object-cover shadow-md ring-2 ring-white/30"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-xl font-black text-white shadow-md ring-2 ring-white/20">
+                    {holder.fullName?.charAt(0)?.toUpperCase() || 'P'}
+                  </div>
+                )}
+                <label
+                  className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow-md cursor-pointer border-2 border-slate-900"
+                  title="Upload / Change Policyholder Photo"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    disabled={uploadingAvatar}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      setUploadingAvatar(true);
+                      try {
+                        const updated = await adminApi.uploadUserAvatar(id, file);
+                        setHolder((prev) => ({ ...prev, profileImageUrl: updated.profileImageUrl }));
+                        toast.success('Policyholder photo updated!');
+                      } catch (err) {
+                        toast.error(getErrorMessage(err));
+                      } finally {
+                        setUploadingAvatar(false);
+                      }
+                    }}
+                  />
+                </label>
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

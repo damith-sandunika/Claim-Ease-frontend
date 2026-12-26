@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ClipboardList, Clock, Edit3, Mail, MapPin, Phone, Shield, UserCheck } from 'lucide-react';
+import { Camera, ClipboardList, Clock, Edit3, Mail, MapPin, Phone, Shield, UserCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -14,6 +14,7 @@ export default function StaffDetailPage() {
   const { id } = useParams();
   const [staff, setStaff] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     adminApi
@@ -33,7 +34,7 @@ export default function StaffDetailPage() {
     <div className="space-y-5 w-full">
       <PageTitleBanner
         title={staff.fullName}
-        subtitle={`${staff.employeeCode ? `${staff.employeeCode} • ` : ''}${staff.designation || staff.role.replaceAll('_', ' ')} • ${staff.branch || 'Head Office'} • ${staff.isActive ? 'ACTIVE' : 'DISABLED'}`}
+        subtitle={`${staff.employeeCode ? `${staff.employeeCode} • ` : ''}${staff.designation || (staff.role === 'ASSESSOR' ? 'FIELD OFFICER' : staff.role.replaceAll('_', ' '))} • ${staff.branch || 'Head Office'} • ${staff.isActive ? 'ACTIVE' : 'DISABLED'}`}
         backHref="/admin/users"
         actions={
           <Link to={`/admin/users/${id}/edit`}>
@@ -46,11 +47,11 @@ export default function StaffDetailPage() {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="Role" value={staff.role.replaceAll('_', ' ')} icon={Shield} accent="blue" />
+        <StatCard label="Role" value={staff.role === 'ASSESSOR' ? 'FIELD OFFICER' : staff.role.replaceAll('_', ' ')} icon={Shield} accent="blue" />
         <StatCard label="Assigned Jobs" value={jobs.length} subtext={`${activeJobs} currently active`} icon={ClipboardList} accent="indigo" />
         <StatCard label="Audited Actions" value={(staff.recentActivity || []).length} subtext="Recent recorded decisions" icon={UserCheck} accent="emerald" />
         <StatCard
-          label={staff.assessorProfile ? 'Assessor Status' : 'Account Status'}
+          label={staff.assessorProfile ? 'Field Officer Status' : 'Account Status'}
           value={staff.assessorProfile ? staff.assessorProfile.availabilityStatus : staff.isActive ? 'ACTIVE' : 'DISABLED'}
           subtext={staff.assessorProfile ? `District: ${staff.assessorProfile.district}` : `Joined ${formatDate(staff.createdAt)}`}
           icon={MapPin}
@@ -58,8 +59,45 @@ export default function StaffDetailPage() {
         />
       </div>
 
-      {/* Staff Profile & Assessor Details */}
+      {/* Staff Profile & Field Officer Details */}
       <Card title="Staff Profile, HR & Contact Information">
+        <div className="flex flex-wrap items-center gap-4 pb-4 mb-4 border-b border-slate-100">
+          {staff.profileImageUrl ? (
+            <img src={staff.profileImageUrl} alt={staff.fullName} className="w-16 h-16 rounded-full object-cover border border-slate-200 shrink-0" />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-700 font-black text-xl flex items-center justify-center shrink-0">
+              {staff.fullName?.charAt(0)?.toUpperCase() || 'S'}
+            </div>
+          )}
+          <div>
+            <p className="text-sm font-extrabold text-slate-900">{staff.fullName}</p>
+            <p className="text-xs text-slate-500 mb-1.5">{staff.email}</p>
+            <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+              <Camera className="w-3.5 h-3.5" /> {uploadingAvatar ? 'Uploading...' : 'Update Profile Photo'}
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                className="hidden"
+                disabled={uploadingAvatar}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  setUploadingAvatar(true);
+                  try {
+                    const updated = await adminApi.uploadUserAvatar(id, file);
+                    setStaff((prev) => ({ ...prev, profileImageUrl: updated.profileImageUrl }));
+                    toast.success('Staff photo updated!');
+                  } catch (err) {
+                    toast.error(getErrorMessage(err));
+                  } finally {
+                    setUploadingAvatar(false);
+                  }
+                }}
+              />
+            </label>
+          </div>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
           <div>
             <span className="text-[11px] font-bold uppercase text-slate-400 block">Employee Code</span>
@@ -106,7 +144,7 @@ export default function StaffDetailPage() {
           {staff.assessorProfile && (
             <>
               <div>
-                <span className="text-[11px] font-bold uppercase text-slate-400 block">Assessor Base District</span>
+                <span className="text-[11px] font-bold uppercase text-slate-400 block">Field Officer Base District</span>
                 <strong className="text-blue-700">{staff.assessorProfile.district}</strong>
               </div>
               <div>
@@ -129,7 +167,7 @@ export default function StaffDetailPage() {
       {/* Assigned Jobs / Claims */}
       <Card
         title={`Assigned Jobs & Cases (${jobs.length})`}
-        subtitle={staff.role === 'ASSESSOR' ? 'Accident inspections assigned to this assessor' : 'Claims handled or reviewed by this staff member'}
+        subtitle={staff.role === 'ASSESSOR' ? 'Accident inspections assigned to this Field Officer' : 'Claims handled or reviewed by this staff member'}
         noPadding
       >
         {jobs.length === 0 ? (

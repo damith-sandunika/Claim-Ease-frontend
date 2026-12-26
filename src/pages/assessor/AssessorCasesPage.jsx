@@ -104,6 +104,9 @@ export default function AssessorCasesPage({ mode = 'all' }) {
                 className="p-4 rounded-lg border border-slate-200 bg-white hover:border-blue-300 transition-colors flex flex-col justify-between gap-3"
               >
                 <div className="space-y-2.5">
+                  {c.vehicleImageUrl && (
+                    <img src={c.vehicleImageUrl} alt={c.vehicleRegNo} className="w-full h-32 rounded-md object-cover border border-slate-200" />
+                  )}
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h3 className="text-base font-extrabold text-slate-900">{c.claimNumber}</h3>

@@ -56,9 +56,18 @@ export default function ManagePolicyholdersPage() {
           {holders.map((h) => (
             <div key={h.id} className="p-4 space-y-2">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-black text-slate-900">{h.fullName}</p>
-                  <p className="text-xs text-slate-500">NIC: {h.nicNumber || '—'} • {h.phone}</p>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {h.profileImageUrl ? (
+                    <img src={h.profileImageUrl} alt={h.fullName} className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
+                      {h.fullName?.charAt(0)?.toUpperCase() || 'P'}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-slate-900 truncate">{h.fullName}</p>
+                    <p className="text-xs text-slate-500">NIC: {h.nicNumber || '—'} • {h.phone}</p>
+                  </div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${h.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                   {h.isActive ? 'ACTIVE' : 'DISABLED'}
@@ -78,7 +87,18 @@ export default function ManagePolicyholdersPage() {
           <DataTable headers={['Policyholder', 'NIC Number', 'Contact', 'Policies', 'Claims', 'Status', { label: 'Actions', align: 'right' }]}>
             {holders.map((h) => (
               <tr key={h.id} className="hover:bg-blue-50/30 transition-colors">
-                <td className="px-5 py-3.5 text-sm font-bold text-slate-900">{h.fullName}</td>
+                <td className="px-5 py-3.5 text-sm font-bold text-slate-900">
+                  <div className="flex items-center gap-2.5">
+                    {h.profileImageUrl ? (
+                      <img src={h.profileImageUrl} alt={h.fullName} className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
+                        {h.fullName?.charAt(0)?.toUpperCase() || 'P'}
+                      </div>
+                    )}
+                    <span>{h.fullName}</span>
+                  </div>
+                </td>
                 <td className="px-5 py-3.5 text-xs font-mono font-semibold text-slate-700">{h.nicNumber || '—'}</td>
                 <td className="px-5 py-3.5 text-xs text-slate-600">
                   <div>{h.email}</div>

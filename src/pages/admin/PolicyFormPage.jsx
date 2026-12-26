@@ -12,6 +12,12 @@ import { policySchema, registerSchema } from '../../validations/schemas';
 import { POLICY_STATUSES } from '../../utils/constants';
 
 const FUEL_TYPES = ['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC', 'OTHER'];
+const VEHICLE_ANGLES = [
+  { key: 'FRONT', label: 'Front View', hint: 'Front bumper, grille & windscreen' },
+  { key: 'REAR', label: 'Rear View', hint: 'Rear bumper, boot & tail lamps' },
+  { key: 'LEFT', label: 'Left Side', hint: 'Left fenders, doors & mirror' },
+  { key: 'RIGHT', label: 'Right Side', hint: 'Right fenders, doors & mirror' },
+];
 
 export default function PolicyFormPage() {
   const { id } = useParams();
@@ -24,6 +30,8 @@ export default function PolicyFormPage() {
   const [loading, setLoading] = useState(true);
   const [createHolderOpen, setCreateHolderOpen] = useState(false);
   const [baselinePhotos, setBaselinePhotos] = useState([]);
+  const [baselineByAngle, setBaselineByAngle] = useState({});
+  const [pendingAngleFiles, setPendingAngleFiles] = useState({});
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
@@ -64,6 +72,7 @@ export default function PolicyFormPage() {
             specialConditions: p.specialConditions || '',
           });
           setBaselinePhotos(p.vehiclePhotoUrls || []);
+          setBaselineByAngle(p.baselinePhotosByAngle || {});
         }
       })
       .catch((err) => toast.error(getErrorMessage(err)))
@@ -125,8 +134,20 @@ export default function PolicyFormPage() {
               await policyApi.update(id, payload);
               toast.success('Policy updated!');
             } else {
-              await policyApi.create(payload);
-              toast.success('Policy created!');
+              const created = await policyApi.create(payload);
+              const queuedEntries = Object.entries(pendingAngleFiles).filter(([, item]) => item?.file);
+              if (queuedEntries.length > 0 && created?.id) {
+                for (const [angle, item] of queuedEntries) {
+                  try {
+                    await policyApi.uploadPhoto(created.id, item.file, angle);
+                  } catch {
+                    // keep going for remaining angles
+                  }
+                }
+                toast.success(`Policy created with ${queuedEntries.length} baseline vehicle photo(s)!`);
+              } else {
+                toast.success('Policy created!');
+              }
             }
             navigate('/admin/policies');
           } catch (err) {
@@ -313,62 +334,51 @@ export default function PolicyFormPage() {
                   </div>
                 </Card>
 
-                {/* Section 4: Pre-Inspection Vehicle Baseline Photos (Before Accident — For AI Comparison) */}
-                {isEdit && (
-                  <Card
-                    title="4. Vehicle Pre-Inspection Baseline Photos (Before Accident)"
-                    subtitle="Upload original vehicle photos at policy issue time so PDPA-safe AI Vision can compare Before vs After damage"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer transition-colors">
-                          <Camera className="w-4 h-4" />
-                          {uploadingPhoto ? 'Uploading...' : 'Upload Baseline Photo (JPG/PNG/WEBP)'}
-                          <input
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            disabled={uploadingPhoto}
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              if (file.size > 10 * 1024 * 1024) {
-                                toast.error('Photo must be under 10 MB');
-                                return;
-                              }
-                              setUploadingPhoto(true);
-                              try {
-                                const updated = await policyApi.uploadPhoto(id, file);
-                                setBaselinePhotos(updated.vehiclePhotoUrls || []);
-                                toast.success('Baseline vehicle photo uploaded');
-                              } catch (err) {
-                                toast.error(getErrorMessage(err));
-                              } finally {
-                                setUploadingPhoto(false);
-                                e.target.value = '';
-                              }
-                            }}
-                          />
-                        </label>
-                        <span className="text-[11px] text-slate-500">
-                          Recommended: Front, Rear, Left & Right exterior views
-                        </span>
-                      </div>
+                {/* Section 4: Pre-Inspection Vehicle Baseline Photos (Works on BOTH Create & Edit!) */}
+                <Card
+                  title="4. Vehicle Original Baseline Photos (Front, Rear, Left & Right)"
+                  subtitle="Upload original vehicle photos during policy creation or editing so AI Vision can compare Before vs After accident damage"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {VEHICLE_ANGLES.map(({ key, label, hint }) => {
+                      const existingUrl = baselineByAngle[key];
+                      const pendingItem = pendingAngleFiles[key];
+                      const previewUrl = pendingItem?.previewUrl || existingUrl;
+                      return (
+                        <div key={key} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2.5">
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-extrabold text-slate-900">{label}</span>
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                                {key}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5">{hint}</p>
+                          </div>
 
-                      {baselinePhotos.length > 0 ? (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          {baselinePhotos.map((url, idx) => (
-                            <div key={idx} className="relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
-                              <img src={url} alt={`Baseline ${idx + 1}`} className="w-full h-32 object-cover" />
+                          {previewUrl ? (
+                            <div className="relative rounded-md overflow-hidden border border-slate-200 bg-white">
+                              <img src={previewUrl} alt={label} className="w-full h-32 object-cover" />
                               <button
                                 type="button"
                                 onClick={async () => {
-                                  try {
-                                    const updated = await policyApi.removePhoto(id, url);
-                                    setBaselinePhotos(updated.vehiclePhotoUrls || []);
-                                    toast.success('Photo removed');
-                                  } catch (err) {
-                                    toast.error(getErrorMessage(err));
+                                  if (pendingItem) {
+                                    setPendingAngleFiles((prev) => {
+                                      const next = { ...prev };
+                                      delete next[key];
+                                      return next;
+                                    });
+                                    return;
+                                  }
+                                  if (isEdit && existingUrl) {
+                                    try {
+                                      const updated = await policyApi.removePhoto(id, existingUrl);
+                                      setBaselinePhotos(updated.vehiclePhotoUrls || []);
+                                      setBaselineByAngle(updated.baselinePhotosByAngle || {});
+                                      toast.success(`${label} photo removed`);
+                                    } catch (err) {
+                                      toast.error(getErrorMessage(err));
+                                    }
                                   }
                                 }}
                                 className="absolute top-1.5 right-1.5 p-1.5 rounded-md bg-rose-600 text-white opacity-90 hover:opacity-100 cursor-pointer"
@@ -377,14 +387,57 @@ export default function PolicyFormPage() {
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
-                          ))}
+                          ) : (
+                            <div className="h-32 rounded-md border border-dashed border-slate-300 bg-white flex flex-col items-center justify-center text-slate-400 text-[11px]">
+                              <Camera className="w-5 h-5 mb-1 text-slate-400" />
+                              No {label}
+                            </div>
+                          )}
+
+                          <label className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer transition-colors">
+                            <Camera className="w-3.5 h-3.5" />
+                            {uploadingPhoto ? 'Uploading...' : previewUrl ? `Replace ${label}` : `Upload ${label}`}
+                            <input
+                              type="file"
+                              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              disabled={uploadingPhoto}
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                if (!file) return;
+                                if (file.size > 10 * 1024 * 1024) {
+                                  toast.error('Photo must be under 10 MB');
+                                  return;
+                                }
+                                if (isEdit) {
+                                  setUploadingPhoto(true);
+                                  try {
+                                    const updated = await policyApi.uploadPhoto(id, file, key);
+                                    setBaselinePhotos(updated.vehiclePhotoUrls || []);
+                                    setBaselineByAngle(updated.baselinePhotosByAngle || {});
+                                    toast.success(`${label} baseline photo uploaded`);
+                                  } catch (err) {
+                                    toast.error(getErrorMessage(err));
+                                  } finally {
+                                    setUploadingPhoto(false);
+                                  }
+                                } else {
+                                  const preview = URL.createObjectURL(file);
+                                  setPendingAngleFiles((prev) => ({
+                                    ...prev,
+                                    [key]: { file, previewUrl: preview },
+                                  }));
+                                  toast.success(`${label} ready — will upload on Create Policy`);
+                                }
+                              }}
+                            />
+                          </label>
                         </div>
-                      ) : (
-                        <p className="text-xs text-slate-500">No baseline photos uploaded yet for this policy.</p>
-                      )}
-                    </div>
-                  </Card>
-                )}
+                      );
+                    })}
+                  </div>
+                </Card>
               </Form>
 
               {/* Inline Quick Create Policyholder Popup Modal */}

@@ -99,6 +99,39 @@ export default function AssessorCaseDetailPage() {
     load();
   };
 
+  const handleAnglePhotoUpload = async (angle, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadError('');
+    const mimeOk = ALLOWED_MIME_TYPES.has((file.type || '').toLowerCase());
+    const extOk = ALLOWED_EXT_REGEX.test(file.name || '');
+    if (!mimeOk || !extOk) {
+      const msg = `"${file.name}" rejected: Only JPG, JPEG, PNG, and WEBP images are allowed.`;
+      setUploadError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      const msg = `"${file.name}" rejected: Maximum allowed size is 10 MB.`;
+      setUploadError(msg);
+      toast.error(msg);
+      return;
+    }
+    setUploading(true);
+    try {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const angleFile = new File([file], `${angle}_onsite_${Date.now()}.${ext}`, { type: file.type });
+      await claimApi.uploadDocument(id, angleFile, 'ASSESSOR_PHOTO');
+      toast.success(`Uploaded ${angle} angle photo`);
+      load();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   if (loading) return <Spinner text="Loading inspection case..." />;
   if (!claim) return null;
 
@@ -420,6 +453,41 @@ export default function AssessorCaseDetailPage() {
                 </div>
               </Card>
 
+              <Card
+                title="4A. Multi-Angle On-Site Damage Photos (Required for AI Inspection)"
+                subtitle="Upload Front, Rear, Left & Right damaged vehicle photos first — AI will compare these against the policy original photos and mark exact damage zones"
+              >
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {['FRONT', 'REAR', 'LEFT', 'RIGHT'].map((angle) => {
+                    const matchedDoc = (claim.documents || []).find(
+                      (d) => isImageDoc(d) && (d.fileName || '').toUpperCase().includes(angle)
+                    );
+                    return (
+                      <div key={angle} className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 flex flex-col justify-between gap-2">
+                        <span className="text-[11px] font-extrabold text-slate-800">{angle} View</span>
+                        {matchedDoc ? (
+                          <img src={matchedDoc.fileUrl} alt={angle} className="w-full h-24 rounded object-cover border border-slate-200" />
+                        ) : (
+                          <div className="h-24 rounded border border-dashed border-slate-300 bg-white flex items-center justify-center text-[10px] text-slate-400">
+                            No {angle} photo
+                          </div>
+                        )}
+                        <label className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold cursor-pointer">
+                          <Upload className="w-3 h-3" /> {matchedDoc ? `Replace ${angle}` : `Upload ${angle}`}
+                          <input
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            disabled={uploading}
+                            onChange={(e) => handleAnglePhotoUpload(angle, e)}
+                          />
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+
               <AiAssistantPanel
                 claimId={id}
                 mode="damage"
@@ -433,14 +501,14 @@ export default function AssessorCaseDetailPage() {
                 }}
               />
 
-              <Card title="4. Damage Assessment & Preliminary Valuation">
+              <Card title="4B. Damage Assessment & Preliminary Valuation">
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <FormSelect label="Damage Severity" name="damageSeverity">
                       {DAMAGE_SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </FormSelect>
                     <FormInput label="Preliminary Repair Cost (Rs.)" name="estimatedRepairCost" type="number" placeholder="125000" />
-                    <FormSelect label="Assessor Recommendation" name="recommendation">
+                    <FormSelect label="Field Officer Recommendation" name="recommendation">
                       {ASSESSMENT_RECOMMENDATIONS.map((rec) => <option key={rec} value={rec}>{rec.replaceAll('_', ' ')}</option>)}
                     </FormSelect>
                   </div>

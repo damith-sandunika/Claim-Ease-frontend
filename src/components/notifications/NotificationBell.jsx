@@ -51,12 +51,23 @@ export default function NotificationBell() {
                       n.isRead ? 'bg-white hover:bg-slate-50' : 'bg-blue-50/50 hover:bg-blue-50'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-900">{n.title}</p>
-                      {!n.isRead && <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1" />}
+                    <div className="flex items-start gap-2.5">
+                      {n.vehicleImageUrl && (
+                        <img
+                          src={n.vehicleImageUrl}
+                          alt="Vehicle"
+                          className="w-11 h-11 rounded-md object-cover border border-slate-200 shrink-0 mt-0.5"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-xs font-bold text-slate-900">{n.title}</p>
+                          {!n.isRead && <span className="h-2 w-2 rounded-full bg-blue-600 shrink-0 mt-1" />}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{n.message}</p>
+                        <p className="text-[10px] font-semibold text-slate-400 mt-1.5">{formatDateTime(n.createdAt)}</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{n.message}</p>
-                    <p className="text-[10px] font-semibold text-slate-400 mt-1.5">{formatDateTime(n.createdAt)}</p>
                   </div>
                 ))
               )}
