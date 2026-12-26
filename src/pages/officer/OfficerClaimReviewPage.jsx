@@ -49,8 +49,8 @@ const STEPS = [
   {
     key: 'assessor',
     num: 2,
-    label: 'Assessor Inspection',
-    desc: 'Assign a field assessor and review the on-site damage inspection report and photos.',
+    label: 'Field Officer Inspection',
+    desc: 'Assign a Field Officer and review the on-site damage inspection report and photos.',
     icon: UserCheck,
   },
   {
@@ -151,9 +151,34 @@ function DocumentGallery({ docs, onPreview, emptyText = 'No photos or documents 
   );
 }
 
+function resolveCurrentStepKey(c) {
+  if (!c) return 'accident';
+  switch (c.status) {
+    case 'REPORTED':
+    case 'ASSESSOR_ASSIGNED':
+      return 'assessor';
+    case 'ASSESSMENT_SUBMITTED':
+    case 'UNDER_REVIEW':
+    case 'ESTIMATES_REQUESTED':
+    case 'ESTIMATES_SUBMITTED':
+      return 'estimates';
+    case 'PENDING_APPROVAL':
+    case 'REJECTED':
+      return 'approval';
+    case 'APPROVED':
+      return 'final-bill';
+    case 'FINAL_BILL_SUBMITTED':
+    case 'PAID':
+      return 'payment';
+    default:
+      return 'accident';
+  }
+}
+
 export default function OfficerClaimReviewPage() {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [autoFocusedId, setAutoFocusedId] = useState(null);
   const activeStepKey = STEPS.some((s) => s.key === searchParams.get('step'))
     ? searchParams.get('step')
     : 'accident';
@@ -194,12 +219,17 @@ export default function OfficerClaimReviewPage() {
       setComparison(comp);
       setGarages(gList);
       setAssessors(aList);
+      if (autoFocusedId !== String(id)) {
+        setAutoFocusedId(String(id));
+        const targetStep = resolveCurrentStepKey(detail);
+        setSearchParams({ step: targetStep }, { replace: true });
+      }
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, autoFocusedId, setSearchParams]);
 
   useEffect(() => {
     load();
