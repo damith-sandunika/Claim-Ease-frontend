@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { claimApi, suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, Modal, Spinner } from '../../components/common/UI';
+import AiAssistantPanel from '../../components/common/AiAssistantPanel';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
 import { ClaimStatusBadge, SuspiciousBadge } from '../../components/claims/ClaimBadges';
 import LocationPickerMap from '../../components/map/LocationPickerMap';
@@ -354,7 +355,7 @@ export default function AssessorCaseDetailPage() {
             }
           }}
         >
-          {({ values, isSubmitting }) => (
+          {({ values, isSubmitting, setFieldValue }) => (
             <Form className="space-y-5">
               <Card title="1. Site Visit & Incident Verification" subtitle="Record exact site visit time, accident category, road condition, and vehicle state">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -418,6 +419,19 @@ export default function AssessorCaseDetailPage() {
                   )}
                 </div>
               </Card>
+
+              <AiAssistantPanel
+                claimId={id}
+                mode="damage"
+                onApplyDamage={(ai) => {
+                  if (ai.damageSeverity) setFieldValue('damageSeverity', ai.damageSeverity);
+                  if (ai.suggestedEstimateRs) setFieldValue('estimatedRepairCost', String(ai.suggestedEstimateRs));
+                  if (ai.recommendation) setFieldValue('recommendation', ai.recommendation);
+                  if (ai.damagedParts) setFieldValue('damagedParts', ai.damagedParts);
+                  if (ai.findingsSummary) setFieldValue('damageDescription', ai.findingsSummary);
+                  toast.success('AI findings applied to inspection form — please review before submitting');
+                }}
+              />
 
               <Card title="4. Damage Assessment & Preliminary Valuation">
                 <div className="space-y-4">

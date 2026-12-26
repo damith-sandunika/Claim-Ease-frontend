@@ -28,6 +28,7 @@ import toast from 'react-hot-toast';
 import { assessorApi, claimApi, estimateApi, garageApi, paymentApi, suspiciousApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, EmptyState, Modal, Spinner } from '../../components/common/UI';
+import AiAssistantPanel from '../../components/common/AiAssistantPanel';
 import { FormInput, FormSelect, FormTextarea } from '../../components/forms/FormikFields';
 import { ClaimStatusBadge, SuspiciousBadge } from '../../components/claims/ClaimBadges';
 import LocationPickerMap from '../../components/map/LocationPickerMap';
@@ -572,6 +573,7 @@ export default function OfficerClaimReviewPage() {
       {/* ==================== STEP 3: GARAGE ESTIMATES ==================== */}
       {activeStepKey === 'estimates' && (
         <div className="space-y-5">
+          <AiAssistantPanel claimId={id} mode="quotes" />
           <Card
             title="Garage Estimates — Side-by-Side Comparison"
             subtitle={
@@ -673,6 +675,7 @@ export default function OfficerClaimReviewPage() {
       {/* ==================== STEP 4: MULTI-LEVEL APPROVAL ==================== */}
       {activeStepKey === 'approval' && (
         <div className="space-y-5">
+          <AiAssistantPanel claimId={id} mode="fraud" />
           <Card
             title="Multi-Level Approval Chain"
             subtitle="Approval tiers automatically matched based on recommended payout (Rs.)"

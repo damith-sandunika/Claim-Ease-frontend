@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { Mail, MapPin, Phone, UserCheck, UserPlus } from 'lucide-react';
+import { Camera, Mail, MapPin, Phone, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi, masterDataApi, policyApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -23,6 +23,8 @@ export default function PolicyFormPage() {
   const [policyholders, setPolicyholders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [createHolderOpen, setCreateHolderOpen] = useState(false);
+  const [baselinePhotos, setBaselinePhotos] = useState([]);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
     const reqs = [
@@ -61,6 +63,7 @@ export default function PolicyFormPage() {
             status: p.status || 'ACTIVE',
             specialConditions: p.specialConditions || '',
           });
+          setBaselinePhotos(p.vehiclePhotoUrls || []);
         }
       })
       .catch((err) => toast.error(getErrorMessage(err)))
@@ -309,6 +312,79 @@ export default function PolicyFormPage() {
                     </Button>
                   </div>
                 </Card>
+
+                {/* Section 4: Pre-Inspection Vehicle Baseline Photos (Before Accident — For AI Comparison) */}
+                {isEdit && (
+                  <Card
+                    title="4. Vehicle Pre-Inspection Baseline Photos (Before Accident)"
+                    subtitle="Upload original vehicle photos at policy issue time so PDPA-safe AI Vision can compare Before vs After damage"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer transition-colors">
+                          <Camera className="w-4 h-4" />
+                          {uploadingPhoto ? 'Uploading...' : 'Upload Baseline Photo (JPG/PNG/WEBP)'}
+                          <input
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            className="hidden"
+                            disabled={uploadingPhoto}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              if (file.size > 10 * 1024 * 1024) {
+                                toast.error('Photo must be under 10 MB');
+                                return;
+                              }
+                              setUploadingPhoto(true);
+                              try {
+                                const updated = await policyApi.uploadPhoto(id, file);
+                                setBaselinePhotos(updated.vehiclePhotoUrls || []);
+                                toast.success('Baseline vehicle photo uploaded');
+                              } catch (err) {
+                                toast.error(getErrorMessage(err));
+                              } finally {
+                                setUploadingPhoto(false);
+                                e.target.value = '';
+                              }
+                            }}
+                          />
+                        </label>
+                        <span className="text-[11px] text-slate-500">
+                          Recommended: Front, Rear, Left & Right exterior views
+                        </span>
+                      </div>
+
+                      {baselinePhotos.length > 0 ? (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          {baselinePhotos.map((url, idx) => (
+                            <div key={idx} className="relative group rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
+                              <img src={url} alt={`Baseline ${idx + 1}`} className="w-full h-32 object-cover" />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const updated = await policyApi.removePhoto(id, url);
+                                    setBaselinePhotos(updated.vehiclePhotoUrls || []);
+                                    toast.success('Photo removed');
+                                  } catch (err) {
+                                    toast.error(getErrorMessage(err));
+                                  }
+                                }}
+                                className="absolute top-1.5 right-1.5 p-1.5 rounded-md bg-rose-600 text-white opacity-90 hover:opacity-100 cursor-pointer"
+                                title="Remove photo"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-500">No baseline photos uploaded yet for this policy.</p>
+                      )}
+                    </div>
+                  </Card>
+                )}
               </Form>
 
               {/* Inline Quick Create Policyholder Popup Modal */}
