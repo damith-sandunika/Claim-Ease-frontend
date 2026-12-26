@@ -507,17 +507,17 @@ export default function OfficerClaimReviewPage() {
         </div>
       )}
 
-      {/* ==================== STEP 2: ASSESSOR INSPECTION ==================== */}
+      {/* ==================== STEP 2: FIELD OFFICER INSPECTION ==================== */}
       {activeStepKey === 'assessor' && (
         <div className="space-y-5">
-          <AiAssistantPanel claimId={id} mode="damage" />
+          {(claim.documents || []).length > 0 && <AiAssistantPanel claimId={id} mode="damage" />}
           <Card
-            title="Assigned Field Assessor"
+            title="Assigned Field Officer"
             subtitle="Auto-dispatched via GPS proximity (Haversine) with Sri Lankan district fallback"
             action={
               !isClosed && (
                 <Button variant="secondary" size="sm" onClick={() => setAssignOpen(true)}>
-                  <UserCheck className="w-3.5 h-3.5" /> {claim.assignedAssessor ? 'Reassign Assessor' : 'Assign Assessor'}
+                  <UserCheck className="w-3.5 h-3.5" /> {claim.assignedAssessor ? 'Reassign Field Officer' : 'Assign Field Officer'}
                 </Button>
               )
             }
@@ -574,7 +574,9 @@ export default function OfficerClaimReviewPage() {
       {/* ==================== STEP 3: GARAGE ESTIMATES ==================== */}
       {activeStepKey === 'estimates' && (
         <div className="space-y-5">
-          <AiAssistantPanel claimId={id} mode="quotes" />
+          {comparison?.estimates?.some((e) => e.totalAmount != null) && (
+            <AiAssistantPanel claimId={id} mode="quotes" />
+          )}
           <Card
             title="Garage Estimates — Side-by-Side Comparison"
             subtitle={
@@ -676,7 +678,9 @@ export default function OfficerClaimReviewPage() {
       {/* ==================== STEP 4: MULTI-LEVEL APPROVAL ==================== */}
       {activeStepKey === 'approval' && (
         <div className="space-y-5">
-          <AiAssistantPanel claimId={id} mode="fraud" />
+          {(claim.approvals?.length > 0 || claim.status === 'PENDING_APPROVAL' || claim.suspiciousStatus === 'FLAGGED') && (
+            <AiAssistantPanel claimId={id} mode="fraud" />
+          )}
           <Card
             title="Multi-Level Approval Chain"
             subtitle="Approval tiers automatically matched based on recommended payout (Rs.)"
