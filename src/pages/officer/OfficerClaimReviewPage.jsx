@@ -510,6 +510,7 @@ export default function OfficerClaimReviewPage() {
       {/* ==================== STEP 2: ASSESSOR INSPECTION ==================== */}
       {activeStepKey === 'assessor' && (
         <div className="space-y-5">
+          <AiAssistantPanel claimId={id} mode="damage" />
           <Card
             title="Assigned Field Assessor"
             subtitle="Auto-dispatched via GPS proximity (Haversine) with Sri Lankan district fallback"
