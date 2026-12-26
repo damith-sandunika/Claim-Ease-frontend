@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AuthLayout from '../../layouts/AuthLayout';
 import { loginSchema } from '../../validations/schemas';
@@ -9,10 +9,35 @@ import { useAuth } from '../../context/AuthContext';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { ROLE_HOME } from '../../utils/constants';
 
+const DEMO_ACCOUNTS = [
+  { label: 'Admin', email: 'admin@claimease.lk', password: 'Admin@123', badge: 'bg-slate-900 text-white' },
+  { label: 'Claims Manager', email: 'manager@claimease.lk', password: 'Password@123', badge: 'bg-indigo-600 text-white' },
+  { label: 'Claims Officer', email: 'officer@claimease.lk', password: 'Password@123', badge: 'bg-blue-600 text-white' },
+  { label: 'Field Officer', email: 'field.officer@claimease.lk', password: 'Password@123', badge: 'bg-emerald-600 text-white' },
+  { label: 'Garage', email: 'garage@claimease.lk', password: 'Password@123', badge: 'bg-amber-600 text-white' },
+  { label: 'Policyholder', email: 'customer@claimease.lk', password: 'Password@123', badge: 'bg-sky-600 text-white' },
+];
+
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [quickLoading, setQuickLoading] = useState(null);
+
+  const handleQuickLogin = async (acc, setFieldValue) => {
+    setFieldValue('email', acc.email);
+    setFieldValue('password', acc.password);
+    setQuickLoading(acc.email);
+    try {
+      const user = await login({ email: acc.email, password: acc.password });
+      toast.success(`Signed in as ${acc.label} (${user.fullName})`);
+      navigate(ROLE_HOME[user.role] || '/dashboard', { replace: true });
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Quick login failed'));
+    } finally {
+      setQuickLoading(null);
+    }
+  };
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your account to continue">
@@ -31,7 +56,7 @@ export default function LoginPage() {
           }
         }}
       >
-        {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
+        {({ values, errors, touched, handleChange, handleBlur, setFieldValue, isSubmitting }) => (
           <Form className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
@@ -101,12 +126,40 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || Boolean(quickLoading)}
               className="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-600 hover:from-blue-800 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? 'Signing in...' : 'Sign In'}
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            {/* Quick 1-Click Demo Login Panel */}
+            <div className="pt-4 mt-4 border-t border-slate-200/80">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <Zap className="w-3.5 h-3.5 text-amber-500" /> Quick Demo Login (1-Click)
+                </span>
+                <span className="text-[10px] font-semibold text-slate-400">All 6 Roles</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {DEMO_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    disabled={isSubmitting || Boolean(quickLoading)}
+                    onClick={() => handleQuickLogin(acc, setFieldValue)}
+                    className="group flex flex-col items-start p-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 hover:shadow-xs transition-all text-left disabled:opacity-50 cursor-pointer"
+                  >
+                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider ${acc.badge}`}>
+                      {quickLoading === acc.email ? 'Loading...' : acc.label}
+                    </span>
+                    <span className="text-[10px] text-slate-500 truncate w-full mt-1 font-medium">
+                      {acc.email}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </Form>
         )}
       </Formik>
