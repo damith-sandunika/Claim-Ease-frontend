@@ -6,6 +6,16 @@ export const authApi = {
   me: () => api.get('/auth/me').then((r) => r.data.data),
 };
 
+export const userApi = {
+  uploadMyAvatar: (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api
+      .post('/users/me/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data);
+  },
+};
+
 export const policyApi = {
   getAll: () => api.get('/policies').then((r) => r.data.data),
   getPaged: (params) => api.get('/policies/paged', { params }).then((r) => r.data.data),
@@ -14,9 +24,10 @@ export const policyApi = {
   getExpiring: (days = 30) => api.get('/policies/expiring', { params: { days } }).then((r) => r.data.data),
   create: (payload) => api.post('/policies', payload).then((r) => r.data.data),
   update: (id, payload) => api.put(`/policies/${id}`, payload).then((r) => r.data.data),
-  uploadPhoto: (id, file) => {
+  uploadPhoto: (id, file, angle) => {
     const fd = new FormData();
     fd.append('file', file);
+    if (angle) fd.append('angle', angle);
     return api
       .post(`/policies/${id}/photos`, fd, { headers: { 'Content-Type': 'multipart/form-data' } })
       .then((r) => r.data.data);
@@ -127,6 +138,13 @@ export const adminApi = {
   listPolicyholders: () => api.get('/admin/users/policyholders').then((r) => r.data.data),
   getPolicyholderDetail: (id) => api.get(`/admin/users/policyholders/${id}`).then((r) => r.data.data),
   createUser: (payload) => api.post('/admin/users', payload).then((r) => r.data.data),
+  uploadUserAvatar: (id, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api
+      .post(`/admin/users/${id}/avatar`, fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data);
+  },
   updateUserStatus: (id, active) => api.patch(`/admin/users/${id}/status`, { active }).then((r) => r.data.data),
   getAuditLogs: () => api.get('/audit-logs').then((r) => r.data.data),
   getAuditLogsPaged: (params) => api.get('/audit-logs/paged', { params }).then((r) => r.data.data),

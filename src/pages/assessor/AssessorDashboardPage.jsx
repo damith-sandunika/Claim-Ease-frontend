@@ -30,7 +30,7 @@ export default function AssessorDashboardPage() {
   return (
     <div className="space-y-5 w-full">
       <PageTitleBanner
-        title="Assessor Dashboard"
+        title="Field Officer Dashboard"
         subtitle="Overview of your assigned accident inspections, pending site visits, and submitted reports"
         hideBack
       />
@@ -58,15 +58,20 @@ export default function AssessorDashboardPage() {
             <div className="space-y-3">
               {pending.slice(0, 5).map((c) => (
                 <div key={c.id} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-sm text-slate-900">{c.claimNumber}</span>
-                      <ClaimStatusBadge status={c.status} />
+                  <div className="flex items-center gap-3 min-w-0">
+                    {c.vehicleImageUrl && (
+                      <img src={c.vehicleImageUrl} alt={c.vehicleRegNo} className="w-12 h-12 rounded-md object-cover border border-slate-200 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-sm text-slate-900">{c.claimNumber}</span>
+                        <ClaimStatusBadge status={c.status} />
+                      </div>
+                      <p className="text-xs text-slate-600 mt-0.5">{c.vehicleRegNo} • {c.policyholderName}</p>
+                      <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-1">
+                        <MapPin className="w-3 h-3 text-blue-600 shrink-0" /> {c.locationAddress}, {c.district}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-600 mt-0.5">{c.vehicleRegNo} • {c.policyholderName}</p>
-                    <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-1">
-                      <MapPin className="w-3 h-3 text-blue-600 shrink-0" /> {c.locationAddress}, {c.district}
-                    </p>
                   </div>
                   <Link to={`/assessor/cases/${c.id}`}>
                     <Button size="sm">Inspect</Button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
-import { Eye, EyeOff, KeyRound, Save, Wand2 } from 'lucide-react';
+import { Camera, Eye, EyeOff, KeyRound, Save, Wand2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -42,6 +42,7 @@ export default function EditStaffPage() {
   const [staff, setStaff] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showPwd, setShowPwd] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     adminApi
@@ -112,6 +113,47 @@ export default function EditStaffPage() {
           <Form className="space-y-5">
             {/* Section 1: Personal & Contact Information */}
             <Card title="1. Personal & Contact Information" subtitle="Identity, contact details, residential address, and emergency contact">
+              <div className="flex flex-wrap items-center gap-4 pb-4 mb-4 border-b border-slate-100">
+                {staff.profileImageUrl ? (
+                  <img
+                    src={staff.profileImageUrl}
+                    alt={staff.fullName}
+                    className="w-16 h-16 rounded-full object-cover border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-700 font-black text-xl flex items-center justify-center shrink-0">
+                    {staff.fullName?.charAt(0)?.toUpperCase() || 'S'}
+                  </div>
+                )}
+                <div>
+                  <p className="text-xs font-extrabold text-slate-800">Staff Profile Photo</p>
+                  <p className="text-[11px] text-slate-500 mb-1.5">JPG, PNG, or WEBP (Max 10 MB)</p>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                    <Camera className="w-3.5 h-3.5" /> {uploadingAvatar ? 'Uploading...' : 'Change Profile Photo'}
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      disabled={uploadingAvatar}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        setUploadingAvatar(true);
+                        try {
+                          const updated = await adminApi.uploadUserAvatar(id, file);
+                          setStaff((prev) => ({ ...prev, profileImageUrl: updated.profileImageUrl }));
+                          toast.success('Profile photo updated!');
+                        } catch (err) {
+                          toast.error(getErrorMessage(err));
+                        } finally {
+                          setUploadingAvatar(false);
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput label="Full Name" name="fullName" placeholder="Kamal Perera" />
                 <FormInput label="Email Address" name="email" type="email" placeholder="staff@claimease.lk" />
@@ -129,7 +171,7 @@ export default function EditStaffPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput label="Employee Code" name="employeeCode" placeholder="Auto (e.g. EMP-1)" />
                 <FormSelect label="System Role" name="role">
-                  <option value="ASSESSOR">ASSESSOR</option>
+                  <option value="ASSESSOR">FIELD OFFICER</option>
                   <option value="CLAIMS_OFFICER">CLAIMS OFFICER</option>
                   <option value="CLAIMS_MANAGER">CLAIMS MANAGER</option>
                   <option value="ADMIN">ADMIN</option>
@@ -140,7 +182,7 @@ export default function EditStaffPage() {
                     <option key={dep} value={dep}>{dep}</option>
                   ))}
                 </FormSelect>
-                <FormInput label="Designation / Job Title" name="designation" placeholder="e.g. Senior Field Assessor" />
+                <FormInput label="Designation / Job Title" name="designation" placeholder="e.g. Senior Field Officer" />
                 <FormInput label="Branch / Office Location" name="branch" placeholder="Colombo Head Office" />
                 <FormInput label="Joined Date" name="joinedDate" type="date" />
               </div>

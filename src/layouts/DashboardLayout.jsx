@@ -84,7 +84,7 @@ const NAV_BY_ROLE = {
       children: [
         { to: '/admin/document-layouts/policy-certificate', label: 'Policy Certificate' },
         { to: '/admin/document-layouts/claim-acknowledgement', label: 'Claim Acknowledgement' },
-        { to: '/admin/document-layouts/assessor-report', label: 'Assessor Report' },
+        { to: '/admin/document-layouts/assessor-report', label: 'Field Officer Report' },
         { to: '/admin/document-layouts/garage-work-order', label: 'Garage Work Order' },
         { to: '/admin/document-layouts/claim-rejection-letter', label: 'Rejection Letter' },
         { to: '/admin/document-layouts/settlement-voucher', label: 'Settlement Voucher' },

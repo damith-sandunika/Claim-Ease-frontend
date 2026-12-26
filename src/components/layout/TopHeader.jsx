@@ -9,7 +9,12 @@ export default function TopHeader({
   onLogout,
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const roleLabel = user?.role ? user.role.replaceAll('_', ' ') : 'User';
+  const roleLabel =
+    user?.role === 'ASSESSOR'
+      ? 'FIELD OFFICER'
+      : user?.role
+      ? user.role.replaceAll('_', ' ')
+      : 'User';
 
   return (
     <header className="h-16 sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-slate-200/70 shadow-sm px-4 lg:px-8 flex items-center justify-between gap-3">
@@ -56,9 +61,17 @@ export default function TopHeader({
             onClick={() => setDropdownOpen((o) => !o)}
             className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-slate-100/80 transition-colors focus:outline-none cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-700 to-indigo-500 flex items-center justify-center text-xs font-black text-white shadow-md">
-              {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
-            </div>
+            {user?.profileImageUrl ? (
+              <img
+                src={user.profileImageUrl}
+                alt={user?.fullName || 'Profile'}
+                className="w-8 h-8 rounded-full object-cover shadow-md ring-2 ring-blue-100"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-700 to-indigo-500 flex items-center justify-center text-xs font-black text-white shadow-md">
+                {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
+            )}
             <div className="text-left hidden sm:block">
               <p className="text-xs font-extrabold text-slate-800 leading-tight">{user?.fullName}</p>
               <p className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">

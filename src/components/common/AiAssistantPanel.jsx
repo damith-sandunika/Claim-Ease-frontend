@@ -68,7 +68,7 @@ export default function AiAssistantPanel({ claimId, mode = 'damage', onApplyDama
       </div>
 
       {result && mode === 'damage' && (
-        <div className="rounded-lg bg-white border border-slate-200 p-3.5 space-y-2.5 text-xs">
+        <div className="rounded-lg bg-white border border-slate-200 p-3.5 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2 py-0.5 rounded font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -87,6 +87,112 @@ export default function AiAssistantPanel({ claimId, mode = 'damage', onApplyDama
               </Button>
             )}
           </div>
+
+          {/* Visual Before vs After Comparison with Bounding-Box Damage Markers */}
+          {(Object.keys(result.afterPhotosByAngle || {}).length > 0 ||
+            Object.keys(result.beforePhotosByAngle || {}).length > 0) && (
+            <div className="space-y-3 pt-1">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                Visual Before (Policy Original) vs After (Marked Damage Zones)
+              </p>
+              <div className="space-y-3">
+                {Array.from(
+                  new Set([
+                    ...Object.keys(result.afterPhotosByAngle || {}),
+                    ...Object.keys(result.beforePhotosByAngle || {}),
+                  ])
+                ).map((angle) => {
+                  const beforeUrl = result.beforePhotosByAngle?.[angle];
+                  const afterUrl = result.afterPhotosByAngle?.[angle];
+                  const angleMarkers = (result.damageMarkers || []).filter(
+                    (m) => (m.angle || '').toUpperCase() === angle.toUpperCase()
+                  );
+                  return (
+                    <div key={angle} className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-blue-700">
+                          {angle} View
+                        </span>
+                        <span className="text-[10px] font-bold text-rose-600">
+                          {angleMarkers.length > 0 ? `${angleMarkers.length} damage zone(s) marked` : 'No markers on this view'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="rounded-md overflow-hidden border border-slate-200 bg-white">
+                          <div className="px-2 py-1 text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border-b border-emerald-100">
+                            Before (Policy Original)
+                          </div>
+                          {beforeUrl ? (
+                            <img src={beforeUrl} alt={`${angle} before`} className="w-full h-44 object-cover" />
+                          ) : (
+                            <div className="h-44 flex items-center justify-center text-[11px] text-slate-400">
+                              No baseline photo for {angle}
+                            </div>
+                          )}
+                        </div>
+                        <div className="rounded-md overflow-hidden border border-rose-200 bg-white">
+                          <div className="px-2 py-1 text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border-b border-rose-100">
+                            After (AI Marked Damage)
+                          </div>
+                          {afterUrl ? (
+                            <div className="relative w-full h-44 bg-slate-900">
+                              <img src={afterUrl} alt={`${angle} after`} className="w-full h-full object-cover" />
+                              {angleMarkers.map((m, idx) => (
+                                <div
+                                  key={idx}
+                                  style={{
+                                    left: `${Math.max(0, Math.min(88, m.xPercent ?? 20))}%`,
+                                    top: `${Math.max(0, Math.min(85, m.yPercent ?? 25))}%`,
+                                    width: `${Math.max(12, Math.min(80, m.wPercent ?? 30))}%`,
+                                    height: `${Math.max(12, Math.min(75, m.hPercent ?? 25))}%`,
+                                  }}
+                                  className={`absolute rounded border-2 shadow-sm pointer-events-none ${
+                                    m.severity === 'SEVERE' || m.severity === 'TOTAL_LOSS'
+                                      ? 'border-rose-500 bg-rose-500/20'
+                                      : 'border-amber-400 bg-amber-400/20'
+                                  }`}
+                                >
+                                  <span
+                                    className={`inline-block px-1.5 py-0.5 text-[9px] font-black text-white rounded-br leading-tight ${
+                                      m.severity === 'SEVERE' || m.severity === 'TOTAL_LOSS'
+                                        ? 'bg-rose-600'
+                                        : 'bg-amber-600'
+                                    }`}
+                                  >
+                                    #{idx + 1} {m.label}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="h-44 flex items-center justify-center text-[11px] text-slate-400">
+                              No accident photo for {angle}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {result.damageMarkers?.length > 0 && (
+            <div className="rounded-md bg-rose-50/60 border border-rose-200/80 p-2.5 space-y-1">
+              <p className="text-[11px] font-extrabold text-rose-800">Marked Damage Breakdown (Sri Lanka 2026 Rates):</p>
+              {result.damageMarkers.map((m, idx) => (
+                <div key={idx} className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700">
+                  <span>
+                    <strong className="text-rose-700">#{idx + 1} [{m.angle}]</strong> {m.label} ({m.severity})
+                  </span>
+                  {m.estimatedPartCostRs != null && (
+                    <strong className="text-slate-900">{formatRs(m.estimatedPartCostRs)}</strong>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           <p className="text-slate-700"><strong>Detected Damaged Parts:</strong> {result.damagedParts}</p>
           <p className="text-slate-700"><strong>Findings:</strong> {result.findingsSummary}</p>

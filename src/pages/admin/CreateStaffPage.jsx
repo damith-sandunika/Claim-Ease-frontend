@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Form, Formik } from 'formik';
-import { UserPlus } from 'lucide-react';
+import { Camera, UserPlus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
@@ -23,12 +24,14 @@ const DEPARTMENTS = [
 
 export default function CreateStaffPage() {
   const navigate = useNavigate();
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState(null);
 
   return (
     <div className="space-y-5 w-full">
       <PageTitleBanner
         title="Create Staff Account"
-        subtitle="Add a new Assessor, Claims Officer, Claims Manager, or Admin with complete HR & contact details"
+        subtitle="Add a new Field Officer, Claims Officer, Claims Manager, or Admin with complete HR & contact details"
         backHref="/admin/users"
       />
 
@@ -64,7 +67,14 @@ export default function CreateStaffPage() {
               currentLat: values.currentLat !== '' ? Number(values.currentLat) : null,
               currentLng: values.currentLng !== '' ? Number(values.currentLng) : null,
             };
-            await adminApi.createUser(payload);
+            const created = await adminApi.createUser(payload);
+            if (avatarFile && created?.id) {
+              try {
+                await adminApi.uploadUserAvatar(created.id, avatarFile);
+              } catch {
+                // ignore avatar error, user is created
+              }
+            }
             toast.success('Staff account created!');
             navigate('/admin/users');
           } catch (err) {
@@ -77,6 +87,38 @@ export default function CreateStaffPage() {
         {({ values, isSubmitting }) => (
           <Form className="space-y-5">
             <Card title="1. Personal & Contact Information">
+              <div className="flex flex-wrap items-center gap-4 pb-4 mb-4 border-b border-slate-100">
+                <div className="w-16 h-16 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                  {avatarPreview ? (
+                    <img src={avatarPreview} alt="Staff Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <Camera className="w-6 h-6 text-slate-400" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold text-slate-800">Staff Profile Photo (Optional)</p>
+                  <p className="text-[11px] text-slate-500 mb-1.5">Displayed across Web portal and Field Officer mobile app</p>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                    <Camera className="w-3.5 h-3.5" /> {avatarPreview ? 'Change Photo' : 'Upload Profile Photo'}
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        if (file.size > 10 * 1024 * 1024) {
+                          toast.error('Photo must be under 10 MB');
+                          return;
+                        }
+                        setAvatarFile(file);
+                        setAvatarPreview(URL.createObjectURL(file));
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput label="Full Name" name="fullName" placeholder="Saman Kumara" />
                 <FormInput label="Email Address" name="email" type="email" placeholder="saman@claimease.lk" />
@@ -93,7 +135,7 @@ export default function CreateStaffPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput label="Employee Code (Optional)" name="employeeCode" placeholder="Auto-generated (e.g. EMP-5)" />
                 <FormSelect label="System Role" name="role">
-                  <option value="ASSESSOR">ASSESSOR</option>
+                  <option value="ASSESSOR">FIELD OFFICER</option>
                   <option value="CLAIMS_OFFICER">CLAIMS OFFICER</option>
                   <option value="CLAIMS_MANAGER">CLAIMS MANAGER</option>
                   <option value="ADMIN">ADMIN</option>
@@ -105,7 +147,7 @@ export default function CreateStaffPage() {
                     <option key={dep} value={dep}>{dep}</option>
                   ))}
                 </FormSelect>
-                <FormInput label="Designation / Job Title" name="designation" placeholder="e.g. Field Assessor" />
+                <FormInput label="Designation / Job Title" name="designation" placeholder="e.g. Field Officer" />
                 <FormInput label="Branch / Office" name="branch" placeholder="Colombo Head Office" />
                 <FormInput label="Joined Date" name="joinedDate" type="date" />
               </div>
@@ -115,7 +157,7 @@ export default function CreateStaffPage() {
             </Card>
 
             {values.role === 'ASSESSOR' && (
-              <Card title="3. Field Assessor Dispatch Settings">
+              <Card title="3. Field Officer Dispatch Settings">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormSelect label="Base District" name="district">
                     {SRI_LANKA_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
