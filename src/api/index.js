@@ -14,6 +14,21 @@ export const policyApi = {
   getExpiring: (days = 30) => api.get('/policies/expiring', { params: { days } }).then((r) => r.data.data),
   create: (payload) => api.post('/policies', payload).then((r) => r.data.data),
   update: (id, payload) => api.put(`/policies/${id}`, payload).then((r) => r.data.data),
+  uploadPhoto: (id, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api
+      .post(`/policies/${id}/photos`, fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data.data);
+  },
+  removePhoto: (id, url) =>
+    api.delete(`/policies/${id}/photos`, { params: { url } }).then((r) => r.data.data),
+};
+
+export const aiApi = {
+  analyzeDamage: (claimId) => api.post(`/ai/claims/${claimId}/damage-analysis`).then((r) => r.data.data),
+  auditFraud: (claimId) => api.post(`/ai/claims/${claimId}/fraud-audit`).then((r) => r.data.data),
+  auditQuotes: (claimId) => api.post(`/ai/claims/${claimId}/quote-audit`).then((r) => r.data.data),
 };
 
 export const claimApi = {

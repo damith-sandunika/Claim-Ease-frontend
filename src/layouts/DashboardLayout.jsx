@@ -109,6 +109,7 @@ const NAV_BY_ROLE = {
         { to: '/admin/settings/claims-rules', label: 'Claims & Fraud Rules' },
         { to: '/admin/settings/smsgo', label: 'SMSGo Gateway' },
         { to: '/admin/settings/email', label: 'Email (SMTP)' },
+        { to: '/admin/settings/ai', label: 'AI (PDPA-Safe)' },
         { to: '/admin/audit-logs', label: 'Audit Logs' },
       ],
     },

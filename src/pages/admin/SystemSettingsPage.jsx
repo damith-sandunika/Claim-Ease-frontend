@@ -23,6 +23,10 @@ const CATEGORY_META = {
     title: 'Email (SMTP) Configuration',
     subtitle: 'Toggle live SMTP email alerts and default sender address',
   },
+  AI: {
+    title: 'AI Assistant (PDPA-Safe Gemini)',
+    subtitle: 'Configure Gemini Vision/Text API with Sri Lanka PDPA (Act No. 9 of 2022) Zero-PII redaction & district cost multipliers',
+  },
 };
 
 export default function SystemSettingsPage({ category = 'GENERAL' }) {
@@ -88,7 +92,10 @@ export default function SystemSettingsPage({ category = 'GENERAL' }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {groupItems.map((s) => {
               const val = values[s.settingKey] ?? '';
-              const isBoolean = s.settingKey === 'mail_enabled';
+              const isBoolean =
+                s.settingKey === 'mail_enabled' ||
+                s.settingKey === 'ai_enabled' ||
+                s.settingKey === 'ai_pdpa_strict_mode';
               const isGateway = s.settingKey === 'sms_gateway';
 
               return (
@@ -111,8 +118,8 @@ export default function SystemSettingsPage({ category = 'GENERAL' }) {
                       onChange={(e) => setValues((prev) => ({ ...prev, [s.settingKey]: e.target.value }))}
                       className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none"
                     >
-                      <option value="false">Disabled (Mock Log)</option>
-                      <option value="true">Enabled (Live SMTP)</option>
+                      <option value="false">Disabled (Local / Mock)</option>
+                      <option value="true">Enabled (Live)</option>
                     </select>
                   ) : (
                     <input

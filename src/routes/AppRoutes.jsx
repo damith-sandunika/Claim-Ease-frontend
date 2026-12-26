@@ -168,6 +168,7 @@ export default function AppRoutes() {
               <Route path="/admin/settings/claims-rules" element={<SystemSettingsPage category="CLAIMS" />} />
               <Route path="/admin/settings/smsgo" element={<SystemSettingsPage category="SMSGO" />} />
               <Route path="/admin/settings/email" element={<SystemSettingsPage category="EMAIL" />} />
+          <Route path="/admin/settings/ai" element={<SystemSettingsPage category="AI" />} />
             </Route>
           </Route>
         </Route>
