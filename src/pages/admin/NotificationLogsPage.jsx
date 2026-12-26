@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { adminApi } from '../../api';
 import { getErrorMessage } from '../../api/axiosInstance';
 import { Button, Card, DataTable, EmptyState, Spinner } from '../../components/common/UI';
+import Pagination from '../../components/common/Pagination';
 import PageTitleBanner from '../../components/layout/PageTitleBanner';
 import { formatDateTime } from '../../utils/formatDate';
 
@@ -15,14 +16,19 @@ const STATUS_BADGE = {
 };
 
 export default function NotificationLogsPage() {
-  const [logs, setLogs] = useState([]);
+  const [pageData, setPageData] = useState({ content: [], page: 0, totalPages: 0, totalElements: 0, size: 25 });
   const [channel, setChannel] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const load = async (p = 0) => {
     setLoading(true);
     try {
-      setLogs(await adminApi.getNotificationLogs(channel || undefined));
+      const res = await adminApi.getNotificationLogsPaged({
+        page: p,
+        size: 25,
+        ...(channel ? { channel } : {}),
+      });
+      setPageData(res);
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -31,8 +37,10 @@ export default function NotificationLogsPage() {
   };
 
   useEffect(() => {
-    load();
+    load(0);
   }, [channel]);
+
+  const logs = pageData.content || [];
 
   return (
     <div className="space-y-5">
@@ -40,7 +48,7 @@ export default function NotificationLogsPage() {
         title="Notification Dispatch Logs"
         subtitle="Delivery history of all SMSGo alerts and SMTP Emails sent by ClaimEase"
         actions={
-          <Button variant="secondary" size="sm" onClick={load}>
+          <Button variant="secondary" size="sm" onClick={() => load(pageData.page)}>
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </Button>
         }
@@ -65,7 +73,7 @@ export default function NotificationLogsPage() {
         </div>
       </Card>
 
-      <Card title={`Dispatch Logs (${logs.length})`} noPadding>
+      <Card title={`Dispatch Logs (${pageData.totalElements.toLocaleString()} total)`} noPadding>
         {loading ? (
           <Spinner text="Loading notification logs..." />
         ) : logs.length === 0 ? (
@@ -123,6 +131,13 @@ export default function NotificationLogsPage() {
                 ))}
               </DataTable>
             </div>
+            <Pagination
+              page={pageData.page}
+              totalPages={pageData.totalPages}
+              totalElements={pageData.totalElements}
+              size={pageData.size}
+              onPageChange={(p) => load(p)}
+            />
           </>
         )}
       </Card>
